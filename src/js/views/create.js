@@ -43,21 +43,6 @@ export function render(){
  const bgCanvas=document.createElement("canvas"),bgCtx=bgCanvas.getContext("2d",{alpha:false});
  let result=null,audioUrl=null,voiceBlob=null,previewAudio=null,liveStageView=null,liveStageMount=null,voicePreviewUrl=null,playTimer=0,playing=false,scrubbing=false,displayPosition=0,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="background",assetFrames={},iconCatalog=[],restoring=false,editingProjectId=null,editingProjectCreatedAt=null,expandedScene=0;
  const say=(t,err=false)=>{$("[data-msg]").textContent=t;$("[data-msg]").classList.toggle("is-error",err);};
- function autoGrowTextarea(input){
-  if(!input)return;
-  const previous=input.getBoundingClientRect().height;
-  input.style.height="auto";
-  const next=Math.max(input.scrollHeight,84);
-  input.style.height=previous+"px";
-  requestAnimationFrame(()=>{input.style.height=next+"px";});
- }
- function bindAutoGrow(input){
-  if(!input||input.dataset.autoGrow)return;
-  input.dataset.autoGrow="1";input.style.overflow="hidden";input.style.resize="none";
-  input.addEventListener("input",()=>autoGrowTextarea(input));
-  autoGrowTextarea(input);
- }
- bindAutoGrow($("[data-prompt]"));
  ensureFonts(themeFontNames(themeSettings())).then(()=>{if(root.isConnected)drawAt(position);}).catch(()=>{});
  function draftSnapshot(){return {title:result?.title||"",prompt:$("[data-prompt]").value,seconds:Number($("[data-seconds]").value),format:$("[data-format]").value,tone:$("[data-tone]").value,voice:$("[data-voice-select]").value,duration,segments:result?.segments||null,voiceBlob,scenes:scenes.map(scene=>({bg:scene.bg,preset:scene.subtitle?.preset,accent:scene.subtitle?.accent,logoSrc:scene.logoSrc,logoName:scene.logoName,iconId:scene.iconId,iconSrc:scene.iconSrc,iconName:scene.iconName,libraryName:scene.libraryName,libraryHtml:scene.libraryHtml,visualType:scene.visualType,aiVisualType:scene.aiVisualType,visualKeyword:scene.visualKeyword,libraryTemplate:scene.libraryTemplate,aiVisualSlots:scene.aiVisualSlots||null,manualVisual:!!scene.manualVisual,visualDone:!!scene.visualDecided}))};}
  let saveTimer=0;
@@ -531,7 +516,7 @@ export function render(){
     animateSize(controls,controlsBefore);animateSize(script,scriptBefore);
    });
   }));
-  $("[data-segments]").querySelectorAll("[data-edit-text]").forEach(input=>{bindAutoGrow(input);input.addEventListener("input",()=>{
+  $("[data-segments]").querySelectorAll("[data-edit-text]").forEach(input=>{input.addEventListener("input",()=>{
    const i=Number(input.dataset.editText),text=input.value;
    result.segments[i].text=text;scenes[i].text=text;makeSceneSubtitle(scenes[i],i);syncMirror(input);drawAt(position);persistDraft();
   });syncMirror(input);if("ResizeObserver" in window)new ResizeObserver(()=>syncMirror(input)).observe(input);input.addEventListener("scroll",()=>syncMirror(input));});

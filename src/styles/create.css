@@ -403,16 +403,15 @@
 @media(prefers-reduced-motion:reduce){.create-view .cv-select-trigger,.create-view .cv-select-arrow,.create-view .cv-select-menu,.create-view .cv-select-option{transition:none!important}}
 
 
-/* Auto-growing text fields without manual resize or inner scrollbars */
+/* Fixed-height text fields with hidden scrollbars */
 .create-view .create-label textarea,
 .create-view .scene-row textarea{
  resize:none!important;
- overflow:hidden!important;
+ overflow:auto!important;
  min-height:84px;
- height:auto;
- max-height:none;
+ height:84px;
+ max-height:84px;
  scrollbar-width:none;
- transition:height .22s cubic-bezier(.2,.7,.2,1);
 }
 .create-view .create-label textarea::-webkit-scrollbar,
 .create-view .scene-row textarea::-webkit-scrollbar{display:none}
@@ -1165,3 +1164,6 @@
 .scene-editor-text-fields input{width:100%;min-height:40px;border:1px solid rgba(105,151,220,.2);border-radius:9px;background:#090e18;color:#e8eef8;padding:8px 10px;font:500 13px var(--font-main),Arial;outline:none}
 .scene-editor-text-fields input:focus{border-color:var(--accent)}
 .scene-editor-text small{color:#7f91ad;font-size:10px;line-height:1.45}
+
+/* Keep the portrait preview independent of neighboring panel heights. */
+.create-view.layout-portrait .create-preview{height:auto;align-self:start;aspect-ratio:9/16}
