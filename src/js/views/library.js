@@ -14,7 +14,7 @@ export function render() {
   const backgrounds = createBackgroundImport();
   const infographicPanel = document.createElement('div');
   infographicPanel.hidden = true;
-  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button><button type="button" class="library-category" data-infotype="comparison" aria-pressed="false">Сравнение</button><button type="button" class="library-category" data-infotype="interval" aria-pressed="false">Промежутки времени</button><button type="button" class="library-category" data-infotype="sequence" aria-pressed="false">Последовательность</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div><div class="percent-grid" data-infogrid="comparison" hidden></div><div class="percent-grid" data-infogrid="interval" hidden></div><div class="percent-grid" data-infogrid="sequence" hidden></div>';
+  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button><button type="button" class="library-category" data-infotype="comparison" aria-pressed="false">Сравнение</button><button type="button" class="library-category" data-infotype="interval" aria-pressed="false">Промежутки времени</button><button type="button" class="library-category" data-infotype="sequence" aria-pressed="false">Последовательность</button><button type="button" class="library-category" data-infotype="rating" aria-pressed="false">Рейтинг</button><button type="button" class="library-category" data-infotype="facts" aria-pressed="false">Карточки фактов</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div><div class="percent-grid" data-infogrid="comparison" hidden></div><div class="percent-grid" data-infogrid="interval" hidden></div><div class="percent-grid" data-infogrid="sequence" hidden></div><div class="percent-grid" data-infogrid="rating" hidden></div><div class="percent-grid" data-infogrid="facts" hidden></div>';
   const grid = infographicPanel.querySelector('.percent-grid');
   let theme = {}; try { theme = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch (_) {}
   const color = /^#[0-9a-f]{6}$/i.test(theme.accent || '') ? theme.accent : '#438cff';
@@ -118,6 +118,41 @@ export function render() {
     card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Последовательность</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
     card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
     sequenceGrid.appendChild(card);
+  });
+  const newGroups = [
+    ['rating', 'Рейтинг', [
+      ['Звёзды', '<div class="rating-stars"><div>★ ★ ★ ★ ★</div><b>4,8</b><small>оценка</small></div>'],
+      ['Место', '<div class="rating-place"><small>МЕСТО В РЕЙТИНГЕ</small><b>№ 1</b></div>'],
+      ['Три позиции', '<div class="rating-list"><div><i>01</i><span>Первый</span></div><div><i>02</i><span>Второй</span></div><div><i>03</i><span>Третий</span></div></div>'],
+      ['Пьедестал', '<div class="rating-podium"><div>2</div><div>1</div><div>3</div></div>'],
+      ['Оценка', '<div class="rating-badge"><b>4,8</b><small>из 5</small></div>'],
+      ['Шкала оценки', '<div class="rating-meter"><small>ОЦЕНКА</small><b>8,5</b><div><i></i></div><span>из 10</span></div>'],
+      ['Медаль', '<div class="rating-medal"><div>1</div><small>ПЕРВОЕ МЕСТО</small></div>'],
+      ['Строки рейтинга', '<div class="rating-rows"><div><span>01</span><i></i></div><div><span>02</span><i></i></div><div><span>03</span><i></i></div></div>'],
+      ['Топ', '<div class="rating-top"><small>РЕЙТИНГ</small><b>ТОП 10</b><i></i></div>'],
+      ['Результат', '<div class="rating-result"><div><b>9,2</b></div><small>РЕЗУЛЬТАТ</small></div>']
+    ]],
+    ['facts', 'Карточка факта', [
+      ['Короткий факт', '<div class="fact-box"><small>ФАКТ</small><b>Новый рекорд</b><span>Короткое пояснение</span></div>'],
+      ['Цитата', '<div class="fact-quote"><i>“</i><b>Важные слова</b><small>Автор цитаты</small></div>'],
+      ['Заголовок', '<div class="fact-headline"><small>СОБЫТИЕ</small><b>Главная новость</b><i></i></div>'],
+      ['Число и факт', '<div class="fact-number"><b>42</b><div><small>ФАКТ</small><span>Короткое пояснение</span></div></div>'],
+      ['Имя', '<div class="fact-profile"><i></i><div><b>Имя Фамилия</b><small>Должность</small></div></div>'],
+      ['Выноска', '<div class="fact-callout"><i></i><b>Важная деталь</b><small>Короткое пояснение</small></div>'],
+      ['Событие', '<div class="fact-event"><small>2025</small><b>Важное событие</b><span>Короткое пояснение</span></div>'],
+      ['Подчёркивание', '<div class="fact-underline"><small>ГЛАВНОЕ</small><b>Ключевая мысль</b><i></i></div>'],
+      ['Две строки', '<div class="fact-split"><small>ФАКТ</small><b>Короткий заголовок</b><span>Дополнительная деталь</span></div>'],
+      ['Маркер', '<div class="fact-marker"><i></i><div><small>ОБРАТИТЕ ВНИМАНИЕ</small><b>Важная мысль</b></div></div>']
+    ]]
+  ];
+  newGroups.forEach(([type, description, items]) => {
+    const target = infographicPanel.querySelector('[data-infogrid="' + type + '"]');
+    items.forEach(([name, markup], i) => {
+      const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
+      card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">' + description + '</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
+      card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
+      target.appendChild(card);
+    });
   });
   infographicPanel.querySelectorAll('[data-infotype]').forEach(button => button.addEventListener('click', () => {
     infographicPanel.querySelectorAll('[data-infotype]').forEach(item => { const selected = item === button; item.classList.toggle('is-active', selected); item.setAttribute('aria-pressed', String(selected)); });
