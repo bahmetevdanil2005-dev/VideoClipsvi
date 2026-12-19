@@ -9,13 +9,13 @@ const strip=s=>String(s).replace(/[^\p{L}\p{N}%-]/gu,""),wt=w=>strip(w).length+2
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 // ---------- тайминг: слова по одному, границы фраз по паузам озвучки ----------
-function chunks(ws){const out=[];let i=0;while(i<ws.length){const c=[ws[i++]];if(i<ws.length&&SMALL.has(strip(c[0]).toLowerCase())&&c[0].length<=4&&!/[.!?…,;:]$/.test(c[0]))c.push(ws[i++]);out.push(c)}return out}
+function chunks(ws){const out=[];let i=0;while(i<ws.length){const c=[ws[i++]];if(i<ws.length&&SMALL.has(strip(c[0]).toLowerCase())&&c[0].length<=4&&!/[.!?…,;:]$/.test(c[0]))c.push(ws[i++]);if(i<ws.length&&/\p{L}/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^\d+[\p{L}\p{N}]*$/u.test(strip(ws[i])))c.push(ws[i++]);out.push(c)}return out}
 function analyse(buf){const d=buf.getChannelData(0),hop=Math.round(buf.sampleRate*.01),n=Math.floor(d.length/hop),e=new Float32Array(n);let pk=0;
   for(let i=0;i<n;i++){let s=0;for(let j=0;j<hop;j+=2){const v=d[i*hop+j];s+=v*v}e[i]=Math.sqrt(s/(hop/2));if(e[i]>pk)pk=e[i]}
   const th=Math.max(.004,pk*.05);let a=0,b=n-1;while(a<n&&e[a]<th)a++;while(b>a&&e[b]<th)b--;const gaps=[];let run=0;
   for(let i=a;i<=b;i++){if(e[i]<th)run++;else{if(run>=12)gaps.push((i-run/2)*.01);run=0}}return{start:a*.01,end:(b+1)*.01,gaps}}
 function timeline(project,dur,sp){
-  const segs=project.script.segments.map((s,i)=>{const ch=chunks(String(s.text).replace(/\s+/g," ").trim().split(" ").filter(Boolean)).map(c=>({words:c,w:c.reduce((a,x)=>a+wt(x),0)}));return{i,seg:s,ch,w:ch.reduce((a,c)=>a+c.w,0)}});
+  const segs=project.script.segments.map((s,i)=>{const ch=chunks(String(s.text).replace(/\s+/g," ").trim().split(" ").filter(w=>strip(w).replace(/[-%]/g, ""))).map(c=>({words:c,w:c.reduce((a,x)=>a+wt(x),0)}));return{i,seg:s,ch,w:ch.reduce((a,c)=>a+c.w,0)}});
   const tot=segs.reduce((a,s)=>a+s.w,0),t0=sp?sp.start:.1,t1=sp?sp.end:dur-.15;let acc=0;
   segs.forEach(s=>{s.a=t0+(t1-t0)*acc/tot;acc+=s.w;s.b=t0+(t1-t0)*acc/tot});
   if(sp)for(let k=0;k<segs.length-1;k++){const b=segs[k].b;let best=null;sp.gaps.forEach(g=>{if(Math.abs(g-b)<.8&&g>segs[k].a+.4&&(best===null||Math.abs(g-b)<Math.abs(best-b)))best=g});if(best!==null){segs[k].b=best;segs[k+1].a=best}}
@@ -240,8 +240,8 @@ function makeSub(words,spec,A,accSet,theme){
   const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
   demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:'"+family+"',sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:"+wordColor;
   const acc=[];
-  words.forEach((w,i)=>{const up=w.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
-    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:'"+accFamily+"',sans-serif;font-weight:"+AS.weight+";font-size:"+AS.scale+"em;line-height:1.05;white-space:nowrap;color:"+accentColor;sp.textContent=AS.lower?w.toLocaleLowerCase("ru-RU"):up;card.appendChild(sp);
+  words.forEach((w,i)=>{const display=w.replace(/[.\u002d\u2010-\u2015\u2026\u2212]/gu,""),up=display.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
+    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:'"+accFamily+"',sans-serif;font-weight:"+AS.weight+";font-size:"+AS.scale+"em;line-height:1.05;white-space:nowrap;color:"+accentColor;sp.textContent=AS.lower?display.toLocaleLowerCase("ru-RU"):up;card.appendChild(sp);
       if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,colors.highlight||accent)});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,colors.highlight||accent).replace(/rgba\(255,255,255,/g,"rgba("+rgb(colors.highlight||accent)+","))})}demo.appendChild(card);acc.push(card)}
     else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.color=wordColor;demo.appendChild(sp)}
     const last=demo.lastChild;if(last&&last.style&&i>0)last.style.animationDelay=(i*.08)+"s"});
