@@ -882,12 +882,12 @@ export function render(){
     if(scene.visualDecided||scene.manualVisual){previousKind=scene.visualType||"";continue;}
     const raw=String(scene.text||""),plain=raw.replace(/\[([^\]]+)\]/g,"$1"),aiVisual=scene.aiVisual||{};
     scene.visualDecided=true;
-    // Логотип показываем только в первой сцене — один раз в начале ролика.
-   const requestedBrand=scene.aiBrands?.find(x=>x?.name)?.name||((aiVisual.kind==="logo"&&aiVisual.name)?aiVisual.name:"");
-   const brandMention=!!requestedBrand||Object.keys(brandAliases).some(name=>explicitBrandMatch(raw,name,name));
-   if(i===0&&brandMention){
-    const frame=await loadLogoLibrary(),cards=await waitForLibraryCards(frame,".brand-logo-card");
-    const brand=cards.map(card=>({card,label:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim(),slug:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()})).filter(x=>x.label&&(requestedBrand?x.label.toLowerCase()===String(requestedBrand).toLowerCase()||explicitBrandMatch(String(requestedBrand),x.label,x.slug):explicitBrandMatch(raw,x.label,x.slug))).sort((a,b)=>b.label.length-a.label.length)[0];
+    // Match every scene against all available library and uploaded logo names.
+   const requestedBrands=(scene.aiBrands||[]).map(brand=>typeof brand==="string"?brand:brand?.name).filter(Boolean);
+   if(aiVisual.kind==="logo"&&aiVisual.name)requestedBrands.push(aiVisual.name);
+   {
+    const frame=await loadLogoLibrary().catch(()=>null),cards=frame?await waitForLibraryCards(frame,".brand-logo-card"):[];
+    const brand=cards.map(card=>{const label=(card.querySelector(".brand-logo-name-input")?.value||card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim();return {card,label,slug:label.toLowerCase()};}).filter(x=>x.label&&(explicitBrandMatch(plain,x.label,x.slug)||requestedBrands.some(name=>String(name).toLowerCase()===x.slug||explicitBrandMatch(name,x.label,x.slug)))).sort((a,b)=>b.label.length-a.label.length)[0];
     if(brand){
      let sources=[];try{const resolved=await frame.contentWindow?.clipviLogoSources?.(brand.label);if(resolved?.user)sources.push(resolved.user);if(Array.isArray(resolved?.urls))sources.push(...resolved.urls);}catch(error){console.warn("Logo source lookup failed",brand.label,error);}
      const cardImage=brand.card.querySelector("img");if(cardImage?.currentSrc)sources.push(cardImage.currentSrc);if(cardImage?.src)sources.push(cardImage.src);
