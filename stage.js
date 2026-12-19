@@ -9,7 +9,7 @@ const strip=s=>String(s).replace(/[^\p{L}\p{N}%-]/gu,""),wt=w=>strip(w).length+2
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 // ---------- тайминг: слова по одному, границы фраз по паузам озвучки ----------
-function chunks(ws){const out=[];let i=0;while(i<ws.length){const c=[ws[i++]];if(i<ws.length&&SMALL.has(strip(c[0]).toLowerCase())&&c[0].length<=4&&!/[.!?…,;:]$/.test(c[0]))c.push(ws[i++]);if(i<ws.length&&/\p{L}/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^\d+[\p{L}\p{N}]*$/u.test(strip(ws[i])))c.push(ws[i++]);out.push(c)}return out}
+function chunks(ws){const out=[];let i=0;while(i<ws.length){const c=[ws[i++]];if(i<ws.length&&SMALL.has(strip(c[0]).toLowerCase())&&c[0].length<=4&&!/[.!?…,;:]$/.test(c[0]))c.push(ws[i++]);if(i<ws.length&&/\p{L}/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^\d+[\p{L}\p{N}]*$/u.test(strip(ws[i])))c.push(ws[i++]);while(i<ws.length&&/^\d+[\p{L}\p{N}]*$/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^\d{3}$/u.test(strip(ws[i])))c.push(ws[i++]);if(i<ws.length&&/\d/u.test(strip(c[c.length-1]))&&!/[.!?…,;:]$/.test(c[c.length-1])&&/^(?:тысяч[аиу]?|тыс|миллион(?:а|ов)?|млн|миллиард(?:а|ов)?|млрд|триллион(?:а|ов)?|трлн)$/iu.test(strip(ws[i])))c.push(ws[i++]);out.push(c)}return out}
 function analyse(buf){const d=buf.getChannelData(0),hop=Math.round(buf.sampleRate*.01),n=Math.floor(d.length/hop),e=new Float32Array(n);let pk=0;
   for(let i=0;i<n;i++){let s=0;for(let j=0;j<hop;j+=2){const v=d[i*hop+j];s+=v*v}e[i]=Math.sqrt(s/(hop/2));if(e[i]>pk)pk=e[i]}
   const th=Math.max(.004,pk*.05);let a=0,b=n-1;while(a<n&&e[a]<th)a++;while(b>a&&e[b]<th)b--;const gaps=[];let run=0;
