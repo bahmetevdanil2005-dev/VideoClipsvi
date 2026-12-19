@@ -178,10 +178,43 @@ async function newsProxy(request,env){
  }catch(error){return new Response("News source unavailable: "+String(error.message||error).slice(0,160),{status:502,headers});}
 }
 
+// Import public Pinterest media through an allowlisted proxy.
+async function pinterestImport(request,env){
+ const headers=cors(env),body=await request.json().catch(()=>({}));let url;
+ try{url=new URL(body.url);}catch{return json({error:"Укажи корректную ссылку Pinterest"},400,env);}
+ const allowedPage=u=>u.protocol==="https:"&&!u.username&&!u.password&&(/(^|\.)pinterest\.(com|ru|co\.uk|de|fr|es|it|ca|com\.au)$/.test(u.hostname)||u.hostname==="pin.it");
+ const allowedMedia=u=>u.protocol==="https:"&&!u.username&&!u.password&&/(^|\.)pinimg\.com$/.test(u.hostname);
+ async function safeFetch(target,allowed,accept){
+  for(let n=0;n<5;n++){
+   if(!allowed(target))throw Error("Недопустимый адрес или перенаправление");
+   const response=await fetch(target.href,{redirect:"manual",headers:{Accept:accept},signal:AbortSignal.timeout(15000)});
+   if(response.status>=300&&response.status<400){const location=response.headers.get("location");if(!location)throw Error("Не удалось открыть ссылку");target=new URL(location,target);continue;}
+   if(!response.ok)throw Error("Источник недоступен: HTTP "+response.status);return response;
+  }throw Error("Слишком много перенаправлений");
+ }
+ try{
+  if(!allowedPage(url))return json({error:"Нужна ссылка на публичный пин Pinterest"},400,env);
+  const page=await safeFetch(url,allowedPage,"text/html");
+  const reader=page.body.getReader();let parts=[],length=0;
+  while(length<2000000){const {done,value}=await reader.read();if(done)break;length+=value.length;parts.push(value);}await reader.cancel();
+  const bytes=new Uint8Array(length);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}
+  const html=new TextDecoder().decode(bytes),meta={};
+  for(const tag of html.match(/<meta\b[^>]*>/gi)||[]){const attrs={};for(const m of tag.matchAll(/([\w:-]+)\s*=\s*["']([^"']*)["']/g))attrs[m[1].toLowerCase()]=m[2].replace(/&amp;/g,"&").replace(/&#x2F;/gi,"/");const key=attrs.property||attrs.name;if(key&&attrs.content)meta[key.toLowerCase()]=attrs.content;}
+  const src=meta["og:video:secure_url"]||meta["og:video:url"]||meta["og:video"]||meta["og:image:secure_url"]||meta["og:image"];
+  if(!src)throw Error("Pinterest не предоставил файл этого пина. Попробуй другую публичную ссылку.");
+  const media=await safeFetch(new URL(src),allowedMedia,"image/*,video/*");const type=(media.headers.get("content-type")||"").split(";")[0].toLowerCase();
+  if(!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm))$/.test(type))throw Error("Этот формат файла не поддерживается");
+  const max=20*1024*1024;if(Number(media.headers.get("content-length"))>max)throw Error("Файл больше 20 МБ");
+  const chunks=[],stream=media.body.getReader();let size=0;while(true){const {done,value}=await stream.read();if(done)break;size+=value.length;if(size>max){await stream.cancel();throw Error("Файл больше 20 МБ");}chunks.push(value);}
+  return new Response(new Blob(chunks,{type}),{status:200,headers:{...headers,"Content-Type":type,"Cache-Control":"no-store"}});
+ }catch(error){return json({error:String(error.message||error)},502,env);}
+}
+
 export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors(env)});
  const path=new URL(request.url).pathname;
  if(request.method==="GET"&&new URL(request.url).searchParams.has("url"))return newsProxy(request,env);
+ if(path==="/pinterest-import"&&request.method==="POST")return pinterestImport(request,env);
  if(path==="/health"&&request.method==="GET")return json({ok:true,service:"ClipsVi Worker",configured:!!env.GEMINI_API_KEY,endpoints:["/script","/tts","/align","/translate-news"]},200,env);
  if(!["/script","/tts","/align","/translate-news"].includes(path))return json({error:"Маршрут не найден"},404,env);
  if(request.method!=="POST")return json({error:"Нужен POST"},405,env);
