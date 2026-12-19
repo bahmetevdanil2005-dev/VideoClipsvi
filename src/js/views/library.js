@@ -1,3 +1,5 @@
+import { createBackgroundImport } from '../components/background-import.js';
+
 export function render() {
   const section = document.createElement('section');
   section.className = 'view library-view';
@@ -9,6 +11,7 @@ export function render() {
   heading.className = 'library-section-heading';
   const title = document.createElement('h2');
   heading.appendChild(title);
+  const backgrounds = createBackgroundImport();
   categories.forEach((name, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -21,11 +24,14 @@ export function render() {
         item.setAttribute('aria-pressed', String(selected));
       });
       title.textContent = name;
+      backgrounds.panel.hidden = name !== 'Фоны';
 
     });
     nav.appendChild(button);
     if (index === 0) button.click();
   });
-  section.append(nav, heading);
+  section.append(nav, heading, backgrounds.panel);
+  const observer = new MutationObserver(() => { if (!section.isConnected) { backgrounds.destroy(); observer.disconnect(); } });
+  observer.observe(document.body, { childList: true, subtree: true });
   return section;
 }
