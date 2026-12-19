@@ -14,7 +14,7 @@ export function render() {
   const backgrounds = createBackgroundImport();
   const infographicPanel = document.createElement('div');
   infographicPanel.hidden = true;
-  infographicPanel.innerHTML = '<div class="infographic-types"><span class="library-category is-active">Проценты и доли</span></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid"></div>';
+  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div>';
   const grid = infographicPanel.querySelector('.percent-grid');
   let theme = {}; try { theme = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch (_) {}
   const color = /^#[0-9a-f]{6}$/i.test(theme.accent || '') ? theme.accent : '#438cff';
@@ -36,6 +36,36 @@ export function render() {
     card.addEventListener('click', () => { const stage=card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
     grid.appendChild(card);
   });
+  const quantityGrid = infographicPanel.querySelector('[data-infogrid="quantity"]');
+  const quantityVisuals = [
+    ['Счётчик', '<div class="qty-centered"><b data-count>1 280</b><small>участников</small></div>'],
+    ['Карточка', '<div class="qty-panel"><small>Всего проектов</small><b data-count>1 280</b><i></i></div>'],
+    ['Точки', '<div class="qty-dot-layout"><div class="qty-dots">' + '<i></i>'.repeat(16) + '</div><div><b data-count>1 280</b><small>человек</small></div></div>'],
+    ['Столбцы', '<div class="qty-bars"><div><i></i><i></i><i></i><i></i><i></i></div><b data-count>1 280</b></div>'],
+    ['Блоки', '<div class="qty-tiles">' + '<i></i>'.repeat(8) + '<b data-count>1 280</b></div>'],
+    ['Метка', '<div class="qty-tag"><span></span><div><small>Количество</small><b data-count>1 280</b></div></div>'],
+    ['Шкала', '<div class="qty-scale"><small>Количество</small><b data-count>1 280</b><div><i></i></div></div>'],
+    ['Группа', '<div class="qty-people"><div>' + '<i></i>'.repeat(5) + '</div><b data-count>1 280</b><small>человек</small></div>'],
+    ['Кольца', '<div class="qty-rings"><i></i><i></i><b data-count>1 280</b></div>'],
+    ['Табло', '<div class="qty-board"><small>ИТОГО</small><b data-count>1 280</b><div><i></i><i></i><i></i></div></div>']
+  ];
+  quantityVisuals.forEach(([name, markup], i) => {
+    const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
+    card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Количество</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
+    let animation = 0;
+    card.addEventListener('click', () => {
+      cancelAnimationFrame(animation); const stage = card.querySelector('.percent-stage'), number = card.querySelector('[data-count]');
+      stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing');
+      const start = performance.now();
+      function tick(now) { if (!card.isConnected) return; const t = Math.min(1, (now-start)/1100), eased = 1-Math.pow(1-t,3); number.textContent = Math.round(1280*eased).toLocaleString('ru-RU'); if(t<1) animation=requestAnimationFrame(tick); }
+      animation = requestAnimationFrame(tick);
+    });
+    quantityGrid.appendChild(card);
+  });
+  infographicPanel.querySelectorAll('[data-infotype]').forEach(button => button.addEventListener('click', () => {
+    infographicPanel.querySelectorAll('[data-infotype]').forEach(item => { const selected = item === button; item.classList.toggle('is-active', selected); item.setAttribute('aria-pressed', String(selected)); });
+    infographicPanel.querySelectorAll('[data-infogrid]').forEach(item => { item.hidden = item.dataset.infogrid !== button.dataset.infotype; });
+  }));
   categories.forEach((name, index) => {
     const button = document.createElement('button');
     button.type = 'button';
