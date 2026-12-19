@@ -14,7 +14,7 @@ export function render() {
   const backgrounds = createBackgroundImport();
   const infographicPanel = document.createElement('div');
   infographicPanel.hidden = true;
-  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button><button type="button" class="library-category" data-infotype="comparison" aria-pressed="false">Сравнение</button><button type="button" class="library-category" data-infotype="interval" aria-pressed="false">Промежутки времени</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div><div class="percent-grid" data-infogrid="comparison" hidden></div><div class="percent-grid" data-infogrid="interval" hidden></div>';
+  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button><button type="button" class="library-category" data-infotype="comparison" aria-pressed="false">Сравнение</button><button type="button" class="library-category" data-infotype="interval" aria-pressed="false">Промежутки времени</button><button type="button" class="library-category" data-infotype="sequence" aria-pressed="false">Последовательность</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div><div class="percent-grid" data-infogrid="comparison" hidden></div><div class="percent-grid" data-infogrid="interval" hidden></div><div class="percent-grid" data-infogrid="sequence" hidden></div>';
   const grid = infographicPanel.querySelector('.percent-grid');
   let theme = {}; try { theme = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch (_) {}
   const color = /^#[0-9a-f]{6}$/i.test(theme.accent || '') ? theme.accent : '#438cff';
@@ -99,6 +99,25 @@ export function render() {
     card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Промежуток времени</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
     card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
     intervalGrid.appendChild(card);
+  });
+  const sequenceGrid = infographicPanel.querySelector('[data-infogrid="sequence"]');
+  const sequenceVisuals = [
+    ['Шаги', '<div class="seq-steps"><div><i>1</i><span>Идея</span></div><div><i>2</i><span>План</span></div><div><i>3</i><span>Запуск</span></div></div>'],
+    ['Лента', '<div class="seq-lane"><div><b>01</b><span>Идея</span></div><div><b>02</b><span>План</span></div><div><b>03</b><span>Запуск</span></div></div>'],
+    ['Карточки', '<div class="seq-cards"><div><small>01</small><span>Идея</span></div><div><small>02</small><span>План</span></div><div><small>03</small><span>Запуск</span></div></div>'],
+    ['Цепочка', '<div class="seq-chain"><div>Идея</div><i>→</i><div>План</div><i>→</i><div>Запуск</div></div>'],
+    ['Дорожка', '<div class="seq-road"><div><i></i><i></i><i></i></div><section><span>Идея</span><span>План</span><span>Запуск</span></section></div>'],
+    ['Список', '<div class="seq-list"><div><i>01</i><span>Идея</span></div><div><i>02</i><span>План</span></div><div><i>03</i><span>Запуск</span></div></div>'],
+    ['Ступени', '<div class="seq-stairs"><div><span>01</span></div><div><span>02</span></div><div><span>03</span></div></div>'],
+    ['Разделители', '<div class="seq-separated"><div><small>ЭТАП 01</small><span>Идея</span></div><div><small>ЭТАП 02</small><span>План</span></div><div><small>ЭТАП 03</small><span>Запуск</span></div></div>'],
+    ['Маршрут', '<div class="seq-route"><div><i></i><span>Идея</span></div><div><i></i><span>План</span></div><div><i></i><span>Запуск</span></div></div>'],
+    ['Прогресс', '<div class="seq-progress"><small>ТРИ ЭТАПА</small><div><i></i><i></i><i></i></div><section><span>Идея</span><span>План</span><span>Запуск</span></section></div>']
+  ];
+  sequenceVisuals.forEach(([name, markup], i) => {
+    const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
+    card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Последовательность</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
+    card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
+    sequenceGrid.appendChild(card);
   });
   infographicPanel.querySelectorAll('[data-infotype]').forEach(button => button.addEventListener('click', () => {
     infographicPanel.querySelectorAll('[data-infotype]').forEach(item => { const selected = item === button; item.classList.toggle('is-active', selected); item.setAttribute('aria-pressed', String(selected)); });
