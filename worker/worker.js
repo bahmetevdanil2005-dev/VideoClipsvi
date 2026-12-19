@@ -194,19 +194,25 @@ async function pinterestImport(request,env){
  }
  try{
   if(!allowedPage(url))return json({error:"Нужна ссылка на публичный пин Pinterest"},400,env);
-  const page=await safeFetch(url,allowedPage,"text/html");
-  const reader=page.body.getReader();let parts=[],length=0;
-  while(length<2000000){const {done,value}=await reader.read();if(done)break;length+=value.length;parts.push(value);}await reader.cancel();
-  const bytes=new Uint8Array(length);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}
-  const html=new TextDecoder().decode(bytes),meta={};
-  for(const tag of html.match(/<meta\b[^>]*>/gi)||[]){const attrs={};for(const m of tag.matchAll(/([\w:-]+)\s*=\s*["']([^"']*)["']/g))attrs[m[1].toLowerCase()]=m[2].replace(/&amp;/g,"&").replace(/&#x2F;/gi,"/");const key=attrs.property||attrs.name;if(key&&attrs.content)meta[key.toLowerCase()]=attrs.content;}
-  const src=meta["og:video:secure_url"]||meta["og:video:url"]||meta["og:video"]||meta["og:image:secure_url"]||meta["og:image"];
-  if(!src)throw Error("Pinterest не предоставил файл этого пина. Попробуй другую публичную ссылку.");
+  let src="",preview=false;
+  try{
+   const page=await safeFetch(url,allowedPage,"text/html"),reader=page.body.getReader();let parts=[],length=0;
+   while(length<2000000){const {done,value}=await reader.read();if(done)break;length+=value.length;parts.push(value);}await reader.cancel();
+   const bytes=new Uint8Array(length);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}
+   const html=new TextDecoder().decode(bytes),meta={};
+   for(const tag of html.match(/<meta\b[^>]*>/gi)||[]){const attrs={};for(const m of tag.matchAll(/([\w:-]+)\s*=\s*["']([^"']*)["']/g))attrs[m[1].toLowerCase()]=m[2].replace(/&amp;/g,"&").replace(/&#x2F;/gi,"/");const key=attrs.property||attrs.name;if(key&&attrs.content)meta[key.toLowerCase()]=attrs.content;}
+   src=meta["og:video:secure_url"]||meta["og:video:url"]||meta["og:video"]||meta["og:image:secure_url"]||meta["og:image"]||"";
+  }catch(error){console.warn("Pinterest page unavailable",String(error));}
+  if(!src){
+   try{const endpoint=new URL("https://www.pinterest.com/oembed.json");endpoint.searchParams.set("url",url.href);const response=await safeFetch(endpoint,allowedPage,"application/json");const data=await response.json();src=data.thumbnail_url||"";preview=!!src;}
+   catch(error){console.warn("Pinterest oEmbed unavailable",String(error));}
+  }
+  if(!src)throw Error("Pinterest ограничил доступ к этому пину. Проверь публичную ссылку или скачай файл вручную.");
   const media=await safeFetch(new URL(src),allowedMedia,"image/*,video/*");const type=(media.headers.get("content-type")||"").split(";")[0].toLowerCase();
   if(!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm))$/.test(type))throw Error("Этот формат файла не поддерживается");
   const max=20*1024*1024;if(Number(media.headers.get("content-length"))>max)throw Error("Файл больше 20 МБ");
   const chunks=[],stream=media.body.getReader();let size=0;while(true){const {done,value}=await stream.read();if(done)break;size+=value.length;if(size>max){await stream.cancel();throw Error("Файл больше 20 МБ");}chunks.push(value);}
-  return new Response(new Blob(chunks,{type}),{status:200,headers:{...headers,"Content-Type":type,"Cache-Control":"no-store"}});
+  return new Response(new Blob(chunks,{type}),{status:200,headers:{...headers,"Content-Type":type,"Cache-Control":"no-store","Access-Control-Expose-Headers":"X-Clipsvi-Preview","X-Clipsvi-Preview":preview?"1":"0"}});
  }catch(error){return json({error:String(error.message||error)},502,env);}
 }
 
