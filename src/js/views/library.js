@@ -14,7 +14,7 @@ export function render() {
   const backgrounds = createBackgroundImport();
   const infographicPanel = document.createElement('div');
   infographicPanel.hidden = true;
-  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button><button type="button" class="library-category" data-infotype="comparison" aria-pressed="false">Сравнение</button><button type="button" class="library-category" data-infotype="interval" aria-pressed="false">Промежутки времени</button><button type="button" class="library-category" data-infotype="sequence" aria-pressed="false">Последовательность</button><button type="button" class="library-category" data-infotype="rating" aria-pressed="false">Рейтинг</button><button type="button" class="library-category" data-infotype="facts" aria-pressed="false">Карточки фактов</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div><div class="percent-grid" data-infogrid="comparison" hidden></div><div class="percent-grid" data-infogrid="interval" hidden></div><div class="percent-grid" data-infogrid="sequence" hidden></div><div class="percent-grid" data-infogrid="rating" hidden></div><div class="percent-grid" data-infogrid="facts" hidden></div>';
+  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button><button type="button" class="library-category" data-infotype="comparison" aria-pressed="false">Сравнение</button><button type="button" class="library-category" data-infotype="interval" aria-pressed="false">Промежутки времени</button><button type="button" class="library-category" data-infotype="sequence" aria-pressed="false">Последовательность</button><button type="button" class="library-category" data-infotype="rating" aria-pressed="false">Рейтинг</button><button type="button" class="library-category" data-infotype="facts" aria-pressed="false">Карточки фактов</button><button type="button" class="library-category" data-infotype="composition" aria-pressed="false">Состав</button><button type="button" class="library-category" data-infotype="branch" aria-pressed="false">Ветвление</button><button type="button" class="library-category" data-infotype="chain" aria-pressed="false">Цепочка</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div><div class="percent-grid" data-infogrid="comparison" hidden></div><div class="percent-grid" data-infogrid="interval" hidden></div><div class="percent-grid" data-infogrid="sequence" hidden></div><div class="percent-grid" data-infogrid="rating" hidden></div><div class="percent-grid" data-infogrid="facts" hidden></div><div class="percent-grid" data-infogrid="composition" hidden></div><div class="percent-grid" data-infogrid="branch" hidden></div><div class="percent-grid" data-infogrid="chain" hidden></div>';
   const grid = infographicPanel.querySelector('.percent-grid');
   let theme = {}; try { theme = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch (_) {}
   const color = /^#[0-9a-f]{6}$/i.test(theme.accent || '') ? theme.accent : '#438cff';
@@ -149,6 +149,24 @@ export function render() {
     const target = infographicPanel.querySelector('[data-infogrid="' + type + '"]');
     items.forEach(([name, markup], i) => {
       const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
+      card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">' + description + '</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
+      card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
+      target.appendChild(card);
+    });
+  });
+  const diagrams = [
+    ['composition', 'Состав', ['Сегменты', 'Доли', 'Полосы', 'Плитки', 'Столбцы', 'Список', 'Кольцо', 'Структура', 'Пропорции', 'Три части']],
+    ['branch', 'Ветвление', ['Три направления', 'Вертикаль', 'Две ветви', 'Каскад', 'Центр', 'Структура', 'Развилка', 'Уровни', 'Модули', 'Горизонталь']],
+    ['chain', 'Цепочка', ['Три звена', 'Вертикальная', 'Стрелки', 'Карточки', 'Линия', 'Ступени', 'Переходы', 'Лента', 'Маршрут', 'Этапы']]
+  ];
+  diagrams.forEach(([type, description, names]) => {
+    const target = infographicPanel.querySelector('[data-infogrid="' + type + '"]');
+    names.forEach((name, i) => {
+      const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
+      let markup;
+      if (type === 'composition') markup = '<div class="dg-composition dg-variant-' + i + '"><div class="dg-shapes"><i></i><i></i><i></i></div><div class="dg-labels"><span>Часть 1</span><span>Часть 2</span><span>Часть 3</span></div></div>';
+      else if (type === 'branch') markup = '<div class="dg-branch dg-variant-' + i + '"><div class="dg-root">Тема</div><div class="dg-stem"></div><div class="dg-nodes"><span>Направление 1</span><span>Направление 2</span><span>Направление 3</span></div></div>';
+      else markup = '<div class="dg-chain dg-variant-' + i + '"><span>Событие</span><i>→</i><span>Действие</span><i>→</i><span>Результат</span></div>';
       card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">' + description + '</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
       card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
       target.appendChild(card);
