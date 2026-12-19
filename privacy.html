@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050608">
+  <title>Политика конфиденциальности — ClipsVi</title>
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/header.css">
+  <style>
+    @font-face{font-family:Montserrat;src:url('./fonts/montserrat/montserrat-cyrillic-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+    @font-face{font-family:Montserrat;src:url('./fonts/montserrat/montserrat-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF}
+    body{font-family:Montserrat,sans-serif;background:#050608;color:#f5f7fb}
+    .privacy{width:min(820px,calc(100% - 36px));margin:64px auto 100px}
+    .privacy-label{color:#80b5ff;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+    h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;line-height:1.12;margin:18px 0}
+    .intro,.privacy p{color:#aab6c9;line-height:1.8;font-size:14px}
+    .privacy-card{margin-top:32px;padding:clamp(20px,4vw,36px);border:1px solid rgba(105,151,220,.2);border-radius:22px;background:linear-gradient(145deg,rgba(17,23,34,.96),rgba(8,11,17,.98))}
+    .privacy h2{font-size:17px;margin:32px 0 8px;letter-spacing:-.02em}.privacy h2:first-child{margin-top:0}
+    .privacy a{color:#8eb8ff;overflow-wrap:anywhere}.privacy p:last-child{margin-bottom:0}
+  </style>
+</head>
+<body>
+  <header class="app-header"><a class="brand" href="./" aria-label="ClipsVi — главная"><span class="brand-symbol">C</span><span class="brand-name">ClipsVi</span></a></header>
+  <main class="privacy">
+    <span class="privacy-label">ClipsVi</span>
+    <h1>Политика конфиденциальности</h1>
+    <p class="intro">Здесь описано, как ClipsVi обрабатывает данные при использовании приложения.</p>
+    <div class="privacy-card">
+      <h2>Данные в браузере</h2>
+      <p>Настройки, черновики, проекты и добавленные в библиотеку материалы могут сохраняться в хранилище вашего браузера на вашем устройстве. Их можно удалить через интерфейс приложения, где это предусмотрено, или очистив данные сайта в настройках браузера. Очистка данных сайта может удалить сохранённые проекты и материалы.</p>
+      <h2>Создание видео</h2>
+      <p>Когда вы создаёте сценарий или озвучку, введённый текст и выбранные параметры отправляются на сервер ClipsVi для обработки с помощью Google Gemini. При переводе новостей соответствующий текст также может передаваться для обработки. На обработку поставщиками услуг распространяются их собственные условия и политики конфиденциальности.</p>
+      <h2>Ссылки Pinterest</h2>
+      <p>Если вы добавляете ссылку Pinterest, она передаётся серверу ClipsVi, который обращается к Pinterest за доступным публичным материалом. Полученный материал сохраняется в браузере. Pinterest может получать технические данные запроса в соответствии со своей <a href="https://policy.pinterest.com/privacy-policy">политикой конфиденциальности</a>. Некоторые материалы могут быть недоступны или представлены только в виде превью.</p>
+      <h2>Сторонние сервисы</h2>
+      <p>Приложение использует GitHub Pages и Cloudflare, а также может загружать библиотеки, шрифты или другие ресурсы сторонних сервисов. При обращении к таким сервисам им могут передаваться технические данные, включая IP-адрес и сведения о браузере.</p>
+      <h2>Связь</h2>
+      <p>По вопросам работы приложения и этой политики можно обратиться через <a href="https://github.com/bahmetevdanil2005-dev/VideoClipsvi/issues">страницу обращений репозитория ClipsVi</a>. Не публикуйте конфиденциальные данные в открытых обращениях.</p>
+    </div>
+  </main>
+</body>
+</html>
