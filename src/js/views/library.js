@@ -1,7 +1,7 @@
 export function render() {
   const section = document.createElement('section');
   section.className = 'view library-view';
-  const categories = ['Видео', 'Фото', 'Инфографика', 'Интерфейсы', 'Иконки', 'Фоны', 'Субтитры', 'Акцентные субтитры', 'Переходы'];
+  const categories = ['Видео', 'Фото', 'Инфографика', 'Интерфейсы', 'Иконки', 'Логотипы', 'Фоны', 'Субтитры', 'Акцентные субтитры', 'Переходы', 'Звуковые эффекты'];
   const nav = document.createElement('nav');
   nav.className = 'library-categories';
   nav.setAttribute('aria-label', 'Категории библиотеки');
