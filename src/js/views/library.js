@@ -17,16 +17,26 @@ export function render() {
   const indices = [2, 3, 6, 7, 8, 9, 10, 13, 14, 15];
   let raf = 0, active = null;
   const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; active = null; };
+  function applyPalette() {
+    let theme = {};
+    try { theme = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch (_) {}
+    const palette = theme.palettes?.backgrounds || {};
+    window.ClipViMotionBackgrounds.setPalette({
+      base: palette.base || '#ffffff',
+      glow: palette.glow || theme.accent || '#438cff',
+      soft: palette.soft || theme.secondary || theme.accent || '#2563eb'
+    });
+  }
   function paint(canvas, index, animate) {
     stop();
-    const w = 240, h = 320, ctx = canvas.getContext('2d');
+    const w = 120, h = 160, ctx = canvas.getContext('2d');
     canvas.width = w; canvas.height = h;
     const state = window.ClipViMotionBackgrounds.init(index, w, h);
     let last = 0, time = .65;
     const draw = now => {
       if (!canvas.isConnected || backgrounds.hidden) { stop(); return; }
-      if (!last || now - last >= 50) {
-        const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+      if (!last || now - last >= 67) {
+        const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
         last = now; time += dt;
         window.ClipViMotionBackgrounds.draw(index, ctx, w, h, time, dt, state);
       }
@@ -52,6 +62,7 @@ export function render() {
     });
   });
   function showBackgrounds() {
+    applyPalette();
     backgrounds.querySelectorAll('canvas').forEach((canvas, i) => paint(canvas, indices[i], false));
   }
   categories.forEach((name, index) => {
