@@ -188,10 +188,10 @@ function makeBg(index,WR,HR,Q,A,theme){
     if(bp)api.setPalette({base:bp.base,glow:bp.glow||bp.base,soft:bp.soft||bp.glow||bp.base});
     const stage=document.createElement("div");stage.className="background-stage cv-motion-background";
     stage.style.cssText="width:"+WR+"px;height:"+HR+"px;aspect-ratio:auto;overflow:hidden";
-    const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(WR));cv.height=Math.max(1,Math.round(HR));
+    const cv=document.createElement("canvas"),scale=Math.min(1,Q);cv.width=Math.max(1,Math.round(WR*scale));cv.height=Math.max(1,Math.round(HR*scale));
     cv.style.cssText="display:block;width:100%;height:100%";stage.appendChild(cv);
-    const g=cv.getContext("2d",{alpha:false}),state=api.init(idx,cv.width,cv.height);let last=-1;
-    const motion={seek(frame){const n=Math.max(0,Math.round(frame));if(n===last)return;last=n;g.fillStyle="#edf3fc";g.fillRect(0,0,cv.width,cv.height);api.draw(idx,g,cv.width,cv.height,n/60,1/60,state);}};
+    const g=cv.getContext("2d",{alpha:false});g.setTransform(scale,0,0,scale,0,0);const state=api.init(idx,WR,HR);let last=-1;
+    const motion={seek(frame){const n=Math.max(0,Math.round(frame));if(n===last)return;const dt=last<0||n<last?0:Math.min(.2,(n-last)/60);last=n;g.fillStyle="#edf3fc";g.fillRect(0,0,WR,HR);api.draw(idx,g,WR,HR,n/60,dt,state);}};
     motion.seek(0);
     return{html:stage.outerHTML,node:stage,css:"",canvas:motion};
   }
@@ -373,7 +373,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
   const bgOf=k=>Number.isInteger(project.script.segments[k]?.backgroundIndex)?project.script.segments[k].backgroundIndex:(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
-  let Q=Math.min(S,1.5),built=0;const mounted=new Map();
+  let Q=Math.min(S,.75),built=0;const mounted=new Map();
   function zones(k){const top=k%2===0;if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
     const eh=square?.46:.39,ey=top?(square?.03:.06):(square?.51:.55);return{el:{x:.04*WR,y:ey*HR,w:.92*WR,h:eh*HR},sub:{cx:.5*WR,cy:(top?(square?.76:.77):(square?.24:.23))*HR,mw:.92*WR}}}
   const zonesOf=k=>{const r=zones(k);if(plans[k]&&plans[k].key==="none")r.sub={cx:.5*WR,cy:.5*HR,mw:(vertical?.92:.8)*WR};return r};
@@ -438,7 +438,7 @@ function drive(it,lt,playing){
     driveSmil(it,lt,playing,false);it.lastLt=lt;
     if(it.dyn)applyDyn(it,lt);
     if(it.paint)it.paint(lt,playing);
-    if(it.bg&&it.bg.canvas)it.bg.canvas.seek(Math.round(lt*60));
+    if(it.bg&&it.bg.canvas)it.bg.canvas.seek(playing?Math.floor(lt*20)*3:Math.round(lt*60));
   }
   function setTime(t,playing){
     t=Math.max(0,t);built=0;let k=segs.findIndex(s=>t>=s.a&&t<s.b);if(k<0)k=t<segs[0].a?0:segs.length-1;const s=segs[k],z=zonesOf(k),want=new Set();
@@ -574,6 +574,6 @@ async function exportVideo(ctrl,project,audio,btn,status){
     a.href=url;a.download=(project.title.replace(/[^\p{L}\p{N}-]+/gu,"-")||"clipvi-video")+".mp4";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
     status.textContent="Видео готово · mp4"+(ac?"":project.hasVoice===false?" (без озвучки)":" (звук не записан: браузер не умеет кодировать аудио)");window.__clipviLastExport={bytes:blob.size,codec:vc.mux,audio:ac&&ac.mux,frames:N,blob};
   }catch(e){status.textContent="Ошибка экспорта — подробности сохранены";if(typeof showError==="function")showError("Не удалось экспортировать видео",e);else console.error(e)}
-  finally{btn.disabled=false;ctrl.setQ(1.5);ctrl.setTime(resume)}
+  finally{btn.disabled=false;ctrl.setQ(Math.min(ctrl.S,.75));ctrl.setTime(resume)}
 }
 })();
