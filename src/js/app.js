@@ -10,7 +10,8 @@ settings.applySavedTheme();
 
 const views = { projects, library, create, news, settings };
 const viewTitles = { projects: 'Проекты', create: 'Создать видео', library: 'Библиотека', news: 'Новости', settings: 'Настройки' };
-let activeView = 'projects';
+let savedView = null; try { savedView = sessionStorage.getItem('clipsvi-active-view'); } catch (_) {}
+let activeView = Object.hasOwn(views, savedView) ? savedView : 'projects';
 let navigating = false;
 
 const headerRoot = document.getElementById('app-header');
@@ -58,6 +59,7 @@ function navigateTo(nextView) {
     try {
       const next = views[nextView].render();
       activeView = nextView;
+      try { sessionStorage.setItem('clipsvi-active-view', activeView); sessionStorage.removeItem('clipsvi-scroll-y'); } catch (_) {}
       updateHeaderTitle(activeView);
       next.classList.add('is-entering');
       contentRoot.replaceChildren(next);
@@ -78,6 +80,11 @@ function navigateTo(nextView) {
 window.addEventListener('clipsvi:navigate',event=>{const target=event.detail?.view;if(target&&views[target])navigateTo(target);});
 
 showInitialView();
+try {
+  const savedScroll = Number(sessionStorage.getItem('clipsvi-scroll-y') || 0);
+  if (savedScroll > 0) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, savedScroll)));
+} catch (_) {}
+window.addEventListener('pagehide', () => { try { sessionStorage.setItem('clipsvi-scroll-y', String(window.scrollY)); } catch (_) {} });
 
 
 window.addEventListener('clipsvi:news-to-video', event => {

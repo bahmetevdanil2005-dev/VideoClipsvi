@@ -206,8 +206,10 @@ export function createNewInfographics() {
     });
   });
   infographicPanel.querySelectorAll('[data-infotype]').forEach(button => button.addEventListener('click', () => {
+    try { sessionStorage.setItem('clipsvi-infographic-type', button.dataset.infotype); } catch (_) {}
     infographicPanel.querySelectorAll('[data-infotype]').forEach(item => { const selected = item === button; item.classList.toggle('is-active', selected); item.setAttribute('aria-pressed', String(selected)); });
     infographicPanel.querySelectorAll('[data-infogrid]').forEach(item => { item.hidden = item.dataset.infogrid !== button.dataset.infotype; });
   }));
+  try { const saved = sessionStorage.getItem('clipsvi-infographic-type'); const button = [...infographicPanel.querySelectorAll('[data-infotype]')].find(item => item.dataset.infotype === saved); if (button) button.click(); } catch (_) {}
   return infographicPanel;
 }

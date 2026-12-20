@@ -192,7 +192,7 @@ export function render(){
    const card=document.createElement('button');card.type='button';card.className='percent-card';
    const preview=document.createElement('div');preview.className='percent-stage original-infographic-preview';
    const host=document.createElement('div');host.className='original-infographic-host';const shadow=host.attachShadow({mode:'open'});
-   const style=document.createElement('style');style.textContent=api.css.replace(/:root/g,':host')+'\n:host{display:block;width:360px;height:225px;color:#fff;font:500 15px/1.3 Montserrat,system-ui,sans-serif}.stage{width:360px!important;height:225px!important;max-width:none!important;margin:0!important;overflow:hidden!important;background:transparent!important}';
+   const style=document.createElement('style');style.textContent=api.css.replace(/:root/g,':host')+'\n:host{display:block;width:360px;height:225px;color:#fff;font:500 15px/1.3 Montserrat,system-ui,sans-serif}.stage{width:360px!important;height:225px!important;max-width:none!important;margin:0!important;overflow:hidden!important;background:transparent!important}.stage,.stage *{box-shadow:none!important;text-shadow:none!important}';
    const stage=document.createElement('div');stage.className='stage';stage.style.setProperty('--h',String(template.h));stage.innerHTML=template.html;shadow.append(style,stage);
    const label=document.createElement('span');label.className='percent-name';label.textContent=String(index+1).padStart(2,'0')+' · '+template.name;
    preview.appendChild(host);card.append(preview,label);card.addEventListener('click',()=>api.mount(stage,index));grid.appendChild(card);
@@ -219,6 +219,7 @@ export function render(){
  grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.background-card')){e.preventDefault();selectCard(e.target);}});
  section.querySelectorAll('.library-categories .library-category').forEach(btn=>btn.addEventListener('click',()=>{
   section.querySelectorAll('.library-categories .library-category').forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});
+  try{sessionStorage.setItem('clipsvi-library-category',btn.dataset.category);}catch(_){}
   const isBackgrounds=btn.dataset.category==='backgrounds';
   const isSubtitles=btn.dataset.category==='subtitles';
   const isUi=btn.dataset.category==='ui',isLogos=btn.dataset.category==='logos',isInfographics=btn.dataset.category==='infographics',isIcons=btn.dataset.category==='icons';
@@ -227,6 +228,7 @@ export function render(){
   if(!isIcons)iconControls.stop();
   if(!isBackgrounds){if(!isUi&&!isLogos&&!isInfographics&&!isIcons)empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
  }));
+ try{const saved=sessionStorage.getItem('clipsvi-library-category');const button=section.querySelector('.library-categories [data-category="'+saved+'"]');if(button&&saved!=='backgrounds')button.click();}catch(_){}
  section.querySelectorAll('.library-reference-frame').forEach(frame=>frame.addEventListener('load',()=>{try{const doc=frame.contentDocument;const height=doc.documentElement.scrollHeight;frame.style.height=Math.max(500,height+24)+'px';}catch{}}));
  const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();subtitleControls.stop();accentControls.stop();iconControls.destroy();observer.disconnect();}});
  observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
