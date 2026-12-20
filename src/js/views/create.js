@@ -553,7 +553,9 @@ export function render(){
   card.addEventListener("click",async()=>{const grid=$("[data-editor-grid]");grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");editorChoice={kind,value,...extra,label};$("[data-editor-status]").textContent="Выбрано: "+label;if(kind==="icon"){try{editorChoice.player=await createIconPlayer(extra.src);if(editorChoice?.value===value)drawEditorPreview();}catch(error){console.warn("Не удалось загрузить иконку для предпросмотра",error);}}drawEditorPreview();if(kind==="infographic")renderEditorText();else hideEditorText();});
   return card;
  }
+ function syncBackgroundPalette(){const theme=themeSettings(),p=theme.palettes?.backgrounds||{};window.ClipViMotionBackgrounds?.setPalette({base:p.base||"#ffffff",glow:p.glow||theme.accent||"#438cff",soft:p.soft||theme.secondary||theme.accent||"#2563eb"});}
  function makeBackgroundThumb(index){
+  syncBackgroundPalette();
   const api=window.ClipViMotionBackgrounds,c=document.createElement("canvas");c.width=90;c.height=120;
   if(api){const state=api.init(index,c.width,c.height);api.draw(index,c.getContext("2d"),c.width,c.height,.8,.016,state);}
   return c;
@@ -759,6 +761,7 @@ export function render(){
   const uiSource=uiLabel?[...(uiDoc?.querySelectorAll(".stage")||[])].find(el=>(el.querySelector(".label")?.textContent||"").trim()===uiLabel):null;
   if(uiSource){const label=uiSource.querySelector(".label");if(label)label.style.display="none";}
   let editorUiShot=null,editorUiCaptureBusy=false,lastEditorUiCapture=0;
+  syncBackgroundPalette();
   const bgState=api&&bg>=14?api.init(bg-14,w,h):null;
   function frame(now){
    if($("[data-editor]").hidden||!root.isConnected)return;

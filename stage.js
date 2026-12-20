@@ -167,31 +167,31 @@ function canvasBg(effect,w,h,Q,palette){
       for(let i=0;i<n;i++){const yb=(i/(n-1))*h,ph=i*.3,amp=15+Math.sin(i*1.5)*8,fr=.006+Math.sin(i*.8)*.002;ctx.beginPath();for(let x=-20;x<=w+20;x+=5){const y=yb+Math.sin(x*fr+t+ph)*amp+Math.sin(x*.015-t*1.2+i*.5)*12;x===-20?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
       ctx.globalCompositeOperation="source-atop";const s1=(t*60)%(w*2)-w,g1=ctx.createLinearGradient(s1,0,s1+w,0);g1.addColorStop(0,"rgba("+ink2Rgb+", 0)");g1.addColorStop(.5,"rgba("+ink2Rgb+", 0.85)");g1.addColorStop(1,"rgba(147, 197, 253, 0)");ctx.fillStyle=g1;ctx.fillRect(0,0,w,h);
       const s2=(-t*35)%(w*2),g2=ctx.createLinearGradient(s2,0,s2+w,0);g2.addColorStop(0,"rgba("+inkRgb+", 0)");g2.addColorStop(.5,"rgba("+inkRgb+", 0.9)");g2.addColorStop(1,"rgba("+inkRgb+", 0)");ctx.fillStyle=g2;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation="source-over"}
-    else if(effect===12){if(draw){ctx.fillStyle="rgba(246, 249, 253, 0.35)";ctx.fillRect(0,0,w,h)}
+    else if(effect===12){if(draw){ctx.fillStyle="rgba("+hexRgb(palette?.base||"#ffffff")+", 0.35)";ctx.fillRect(0,0,w,h)}
       stars.forEach(s=>{if(draw){const x=w/2+(s.x/s.z)*100,y=h/2+(s.y/s.z)*100,px=w/2+(s.x/(s.z+6))*100,py=h/2+(s.y/(s.z+6))*100;if(x>0&&x<w&&y>0&&y<h){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);const a=Math.max(0,1-s.z/w);ctx.strokeStyle="rgba("+inkRgb+", "+a+")";ctx.lineWidth=a*2.5;ctx.stroke()}}
         s.z-=4;if(s.z<2){s.z=w*1.2;s.x=(rnd()-.5)*w*2;s.y=(rnd()-.5)*h*2}})}
     else if(effect===13){if(draw){ctx.font="bold 14px monospace";ctx.textAlign="center";ctx.textBaseline="middle"}
-      columns.forEach(c=>{if(draw)c.chars.forEach((ch,i)=>{const a=(1-i/c.chars.length)*.8;ctx.fillStyle=i===0?"rgba("+ink2Rgb+", "+(a+.2)+")":"rgba(37, 99, 235, "+a+")";ctx.fillText(ch,c.x,c.y-i*14)});
+      columns.forEach(c=>{if(draw)c.chars.forEach((ch,i)=>{const a=(1-i/c.chars.length)*.8;ctx.fillStyle=i===0?"rgba("+ink2Rgb+", "+(a+.2)+")":"rgba("+inkRgb+", "+a+")";ctx.fillText(ch,c.x,c.y-i*14)});
         c.y+=c.speed;if(c.y-c.chars.length*14>h){c.y=-28;c.speed=1.5+rnd()*2.5;c.chars=Array.from({length:Math.floor(rnd()*12)+6},()=>rnd()>.5?"1":"0")}
         if(rnd()<.1){const i=Math.floor(rnd()*c.chars.length);c.chars[i]=rnd()>.5?"1":"0"}})}
     else if(effect===14){if(draw){ctx.lineWidth=1.8;ctx.lineCap="round"}
-      lines.forEach(l=>{if(draw){const g=ctx.createLinearGradient(l.x,l.y,l.x,l.y-l.length);g.addColorStop(0,"rgba("+inkRgb+", 0.8)");g.addColorStop(1,"rgba(37, 99, 235, 0)");ctx.strokeStyle=g;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(l.x,l.y-l.length);ctx.stroke()}
+      lines.forEach(l=>{if(draw){const g=ctx.createLinearGradient(l.x,l.y,l.x,l.y-l.length);g.addColorStop(0,"rgba("+inkRgb+", 0.8)");g.addColorStop(1,"rgba("+inkRgb+", 0)");ctx.strokeStyle=g;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(l.x,l.y-l.length);ctx.stroke()}
         l.y+=l.speed;if(l.y-l.length>h){l.y=-l.length;l.speed=3+rnd()*4;l.length=20+rnd()*40}})}
     frame++;
   }
-  return{cv,seek(n){if(frame<0||n<frame)init();if(effect===11){frame=n;step(true);return}while(frame<n){step(effect===12?n-frame<=40:n-frame<=1)}}};
+  return{cv,seek(n){if(frame<0||n<frame)init();if(effect===11){frame=n;step(true);return}if(n-frame>180){init();frame=Math.max(0,n-180);}while(frame<n){step(effect===12?n-frame<=6:n-frame<=1)}}};
 }
 function makeBg(index,WR,HR,Q,A,theme){
-   const bp=theme?.palettes?.backgrounds;
+   const colors=theme?.palettes?.backgrounds||{},bp={base:colors.base||"#ffffff",glow:colors.glow||theme?.accent||"#438cff",soft:colors.soft||theme?.secondary||theme?.accent||"#2563eb"};
   if(index>=14&&window.ClipViMotionBackgrounds){
-    const api=window.ClipViMotionBackgrounds,idx=index-14,bp=theme?.palettes?.backgrounds;
-    if(bp)api.setPalette({base:bp.base,glow:bp.glow||bp.base,soft:bp.soft||bp.glow||bp.base});
+    const api=window.ClipViMotionBackgrounds,idx=index-14;
+    api.setPalette(bp);
     const stage=document.createElement("div");stage.className="background-stage cv-motion-background";
     stage.style.cssText="width:"+WR+"px;height:"+HR+"px;aspect-ratio:auto;overflow:hidden";
     const cv=document.createElement("canvas"),scale=Math.min(1,Q);cv.width=Math.max(1,Math.round(WR*scale));cv.height=Math.max(1,Math.round(HR*scale));
     cv.style.cssText="display:block;width:100%;height:100%";stage.appendChild(cv);
     const g=cv.getContext("2d",{alpha:false});g.setTransform(scale,0,0,scale,0,0);const state=api.init(idx,WR,HR);let last=-1;
-    const motion={seek(frame){const n=Math.max(0,Math.round(frame));if(n===last)return;const dt=last<0||n<last?0:Math.min(.2,(n-last)/60);last=n;g.fillStyle="#edf3fc";g.fillRect(0,0,WR,HR);api.draw(idx,g,WR,HR,n/60,dt,state);}};
+    const motion={seek(frame){const n=Math.max(0,Math.round(frame));if(n===last)return;const dt=last<0||n<last?0:Math.min(.2,(n-last)/60);last=n;api.setPalette(bp);g.fillStyle=bp.base;g.fillRect(0,0,WR,HR);api.draw(idx,g,WR,HR,n/60,dt,state);}};
     motion.seek(0);
     return{html:stage.outerHTML,node:stage,css:"",canvas:motion};
   }
@@ -208,8 +208,9 @@ function makeBg(index,WR,HR,Q,A,theme){
       if(index===8){const cx=(cols-1)/2,cy=(rows-1)/2,maxD=Math.hypot(cx,cy)||1,d=Math.hypot(x-cx,y-cy)/maxD;c.style.animationDelay=(-(1-d)*1.25)+"s"}
       m.appendChild(c)}stage.appendChild(m)}
   let cb=null;if(index>=10){cb=canvasBg(index+1,WR,HR,Q,bp);stage.appendChild(cb.cv)}
-  let bgCss=A.bgCss;
-  if(bp){bgCss=recolorBlueCss(bgCss,bp.glow,bp.soft);}
+  const rgb=hexRgb(bp.glow),secondary=hexRgb(bp.soft);
+  let bgCss=recolorBlueCss(A.bgCss,bp.glow,bp.soft);
+  bgCss+=`\n.background-stage{background:${bp.base}!important}.background-stage:before,.background-stage:after{display:none!important}.s1 .layer{background-image:linear-gradient(to right,rgba(${rgb},.34) 2px,transparent 2px),linear-gradient(to bottom,rgba(${rgb},.34) 2px,transparent 2px)!important}.s2 .layer:before{background:repeating-conic-gradient(from 0deg,rgba(${rgb},.22) 0deg 1.6deg,transparent 1.6deg 8deg)!important}.s3 .layer{background-image:radial-gradient(circle,rgba(${rgb},.55) 2.4px,transparent 3.1px)!important}.s5 .layer:before{background:repeating-linear-gradient(45deg,transparent 0 22px,rgba(${rgb},.2) 22px 25px,transparent 25px 48px)!important}.s6 .layer{background:conic-gradient(from 0deg,${bp.base},${bp.glow},${bp.soft},${bp.base})!important}.s7 .cell,.s8 .cell,.s9 .cell{background:rgb(${rgb})!important;animation:none!important;will-change:auto!important;opacity:.38!important;transform:none!important}.s7 .matrix,.s8 .matrix,.s9 .matrix{animation:cv-matrix-fade 3s ease-in-out infinite alternate}.s10 .layer{background:radial-gradient(ellipse at 30% 40%,rgba(${rgb},.55),transparent 60%),radial-gradient(ellipse at 70% 60%,rgba(${secondary},.5),transparent 60%)!important}.s10 .layer:after{background:radial-gradient(ellipse at 60% 30%,rgba(${rgb},.4),transparent 60%)!important}@keyframes cv-matrix-fade{from{opacity:.35}to{opacity:.9}}`;
   return{html:stage.outerHTML,node:stage,css:bgCss,canvas:cb};
 }
 
