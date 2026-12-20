@@ -172,6 +172,18 @@ export function render() {
     const overlapsNode = nodes.some(([x, y]) => Math.abs(x - Number(origin[1])) < 18 && Math.abs(y - Number(origin[2])) < 13);
     return '<svg class="branch-art" viewBox="0 0 180 140" aria-label="Схема ветвления"><path pathLength="100" d="'+path+'"/>' + nodes.map(([x,y], n) => '<g class="branch-node" style="--node:'+n+'"><rect x="'+(x-12)+'" y="'+(y-7)+'" width="24" height="14" rx="7"/><text x="'+x+'" y="'+(y+3)+'">'+(n+1)+'</text></g>').join('') + (overlapsNode ? '' : '<circle class="branch-origin" cx="'+origin[1]+'" cy="'+origin[2]+'" r="4"/>') + '</svg>';
   }
+  const chainDesigns = [
+    '<div class="chain-a"><span>Событие</span><i>→</i><span>Действие</span><i>→</i><span>Результат</span></div>',
+    '<div class="chain-b"><div><b>01</b><span>Событие</span></div><div><b>02</b><span>Действие</span></div><div><b>03</b><span>Результат</span></div></div>',
+    '<div class="chain-c"><span>Событие</span><span>Действие</span><span>Результат</span></div>',
+    '<div class="chain-d"><div><small>ПРИЧИНА</small><span>Событие</span></div><i>↓</i><div><small>ДЕЙСТВИЕ</small><span>Процесс</span></div><i>↓</i><div><small>ИТОГ</small><span>Результат</span></div></div>',
+    '<div class="chain-e"><div><i></i><span>Событие</span></div><div><i></i><span>Действие</span></div><div><i></i><span>Результат</span></div></div>',
+    '<div class="chain-f"><div><small>01</small><span>Событие</span></div><div><small>02</small><span>Действие</span></div><div><small>03</small><span>Результат</span></div></div>',
+    '<div class="chain-g"><div><i>1</i><span>Событие</span></div><div><i>2</i><span>Действие</span></div><div><i>3</i><span>Результат</span></div></div>',
+    '<div class="chain-h"><div>Событие</div><div>Действие</div><div>Результат</div></div>',
+    '<div class="chain-i"><div><i></i><span>Событие</span></div><div><i></i><span>Действие</span></div><div><i></i><span>Результат</span></div></div>',
+    '<div class="chain-j"><small>ОТ ПРИЧИНЫ К РЕЗУЛЬТАТУ</small><div><span>Событие</span><span>Действие</span><span>Результат</span></div></div>'
+  ];
   const diagrams = [
     ['branch', 'Ветвление', ['Три направления', 'Вертикаль', 'Две ветви', 'Каскад', 'Центр', 'Структура', 'Развилка', 'Уровни', 'Модули', 'Горизонталь']],
     ['chain', 'Цепочка', ['Три звена', 'Вертикальная', 'Стрелки', 'Карточки', 'Линия', 'Ступени', 'Переходы', 'Лента', 'Маршрут', 'Этапы']]
@@ -182,7 +194,7 @@ export function render() {
       const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
       let markup;
       if (type === 'branch') markup = branchGraphic(i);
-      else markup = '<div class="dg-chain dg-variant-' + i + '"><span>Событие</span><i>→</i><span>Действие</span><i>→</i><span>Результат</span></div>';
+      else markup = chainDesigns[i];
       card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">' + description + '</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
       card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
       target.appendChild(card);
