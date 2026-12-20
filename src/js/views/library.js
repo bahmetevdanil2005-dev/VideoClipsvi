@@ -1,249 +1,215 @@
-import { createBackgroundImport } from '../components/background-import.js';
+import '../components/motion-backgrounds.js';
+import { createSubtitleLibrary, createAccentLibrary } from '../components/subtitles.js';
+import { createIconGallery } from '../components/icon-gallery.js';
+const categories=[['backgrounds','Фоны','layers'],['subtitles','Субтитры','type'],['ui','UI','panels-top-left'],['infographics','Инфографика','chart-no-axes-combined'],['icons','Иконки','shapes'],['logos','Логотипы','badge'],['photos','Фото','image'],['videos','Видео','video'],['gifs','Гиф','film']];
 
-export function render() {
-  const section = document.createElement('section');
-  section.className = 'view library-view';
-  const categories = ['Видео', 'Фото', 'Инфографика', 'Интерфейсы', 'Иконки', 'Логотипы', 'Фоны', 'Субтитры', 'Акцентные субтитры', 'Переходы', 'Звуковые эффекты'];
-  const nav = document.createElement('nav');
-  nav.className = 'library-categories';
-  nav.setAttribute('aria-label', 'Категории библиотеки');
-  const heading = document.createElement('div');
-  heading.className = 'library-section-heading';
-  const title = document.createElement('h2');
-  heading.appendChild(title);
-  const backgrounds = createBackgroundImport();
-  const infographicPanel = document.createElement('div');
-  infographicPanel.hidden = true;
-  infographicPanel.innerHTML = '<div class="infographic-types"><button type="button" class="library-category is-active" data-infotype="percent" aria-pressed="true">Проценты и доли</button><button type="button" class="library-category" data-infotype="quantity" aria-pressed="false">Количество</button><button type="button" class="library-category" data-infotype="comparison" aria-pressed="false">Сравнение</button><button type="button" class="library-category" data-infotype="interval" aria-pressed="false">Промежутки времени</button><button type="button" class="library-category" data-infotype="sequence" aria-pressed="false">Последовательность</button><button type="button" class="library-category" data-infotype="rating" aria-pressed="false">Рейтинг</button><button type="button" class="library-category" data-infotype="facts" aria-pressed="false">Карточки фактов</button><button type="button" class="library-category" data-infotype="branch" aria-pressed="false">Ветвление</button><button type="button" class="library-category" data-infotype="chain" aria-pressed="false">Цепочка</button><button type="button" class="library-category" data-infotype="crypto" aria-pressed="false">Крипта</button><button type="button" class="library-category" data-infotype="finance" aria-pressed="false">Финансы</button><button type="button" class="library-category" data-infotype="ai" aria-pressed="false">ИИ</button><button type="button" class="library-category" data-infotype="editing" aria-pressed="false">Монтаж</button><button type="button" class="library-category" data-infotype="it" aria-pressed="false">IT</button></div><p class="infographic-hint">10 вариантов · нажмите на карточку, чтобы повторить анимацию</p><div class="percent-grid" data-infogrid="percent"></div><div class="percent-grid" data-infogrid="quantity" hidden></div><div class="percent-grid" data-infogrid="comparison" hidden></div><div class="percent-grid" data-infogrid="interval" hidden></div><div class="percent-grid" data-infogrid="sequence" hidden></div><div class="percent-grid" data-infogrid="rating" hidden></div><div class="percent-grid" data-infogrid="facts" hidden></div><div class="percent-grid" data-infogrid="branch" hidden></div><div class="percent-grid" data-infogrid="chain" hidden></div><div class="percent-grid" data-infogrid="crypto" hidden></div><div class="percent-grid" data-infogrid="finance" hidden></div><div class="percent-grid" data-infogrid="ai" hidden></div><div class="percent-grid" data-infogrid="editing" hidden></div><div class="percent-grid" data-infogrid="it" hidden></div>';
-  const grid = infographicPanel.querySelector('.percent-grid');
-  let theme = {}; try { theme = JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1') || '{}'); } catch (_) {}
-  const color = /^#[0-9a-f]{6}$/i.test(theme.accent || '') ? theme.accent : '#438cff';
-  const visuals = [
-    ['Кольцо', '<div class="pct-ring"><b>35<span>%</span></b></div>'],
-    ['Полоса', '<div class="pct-horizontal"><b>35<span>%</span></b><div class="pct-track"><i></i></div></div>'],
-    ['Столбец', '<div class="pct-column"><div class="pct-column-track"><i></i></div><b>35<span>%</span></b></div>'],
-    ['Сегменты', '<div class="pct-segments"><b>35<span>%</span></b><div>' + '<i></i>'.repeat(20) + '</div></div>'],
-    ['Дуга', '<div class="pct-arc"><svg viewBox="0 0 160 90"><path d="M 15 80 A 65 65 0 0 1 145 80"/><path class="pct-progress" d="M 15 80 A 65 65 0 0 1 145 80" pathLength="100"/></svg><b>35<span>%</span></b></div>'],
-    ['Заполнение', '<div class="pct-fill"><div></div><b>35<span>%</span></b></div>'],
-    ['Точки', '<div class="pct-dots"><div>' + '<i></i>'.repeat(20) + '</div><b>35<span>%</span></b></div>'],
-    ['Доля круга', '<div class="pct-pie"><div></div><b>35<span>%</span></b></div>'],
-    ['Шкала', '<div class="pct-ruler"><b>35<span>%</span></b><div><i></i></div><small>0 <span>100</span></small></div>'],
-    ['Пропорция', '<div class="pct-split"><div><b>35<span>%</span></b></div><div><small>65%</small></div></div>']
-  ];
-  visuals.forEach(([name, markup], i) => {
-    const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
-    card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Доля от общего</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
-    card.addEventListener('click', () => { const stage=card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
-    grid.appendChild(card);
-  });
-  const quantityGrid = infographicPanel.querySelector('[data-infogrid="quantity"]');
-  const quantityVisuals = [
-    ['Счётчик', '<div class="qty-centered"><b data-count>1 280</b><small>участников</small></div>'],
-    ['Карточка', '<div class="qty-panel"><small>Всего проектов</small><b data-count>1 280</b><i></i></div>'],
-    ['Точки', '<div class="qty-dot-layout"><div class="qty-dots">' + '<i></i>'.repeat(16) + '</div><div><b data-count>1 280</b><small>человек</small></div></div>'],
-    ['Столбцы', '<div class="qty-bars"><div><i></i><i></i><i></i><i></i><i></i></div><b data-count>1 280</b></div>'],
-    ['Блоки', '<div class="qty-tiles">' + '<i></i>'.repeat(8) + '<b data-count>1 280</b></div>'],
-    ['Метка', '<div class="qty-tag"><span></span><div><small>Количество</small><b data-count>1 280</b></div></div>'],
-    ['Шкала', '<div class="qty-scale"><small>Количество</small><b data-count>1 280</b><div><i></i></div></div>'],
-    ['Группа', '<div class="qty-people"><div>' + '<i></i>'.repeat(5) + '</div><b data-count>1 280</b><small>человек</small></div>'],
-    ['Кольца', '<div class="qty-rings"><i></i><i></i><b data-count>1 280</b></div>'],
-    ['Табло', '<div class="qty-board"><small>ИТОГО</small><b data-count>1 280</b><div><i></i><i></i><i></i></div></div>']
-  ];
-  quantityVisuals.forEach(([name, markup], i) => {
-    const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
-    card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Количество</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
-    let animation = 0;
-    card.addEventListener('click', () => {
-      cancelAnimationFrame(animation); const stage = card.querySelector('.percent-stage'), number = card.querySelector('[data-count]');
-      stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing');
-      const start = performance.now();
-      function tick(now) { if (!card.isConnected) return; const t = Math.min(1, (now-start)/1100), eased = 1-Math.pow(1-t,3); number.textContent = Math.round(1280*eased).toLocaleString('ru-RU'); if(t<1) animation=requestAnimationFrame(tick); }
-      animation = requestAnimationFrame(tick);
-    });
-    quantityGrid.appendChild(card);
-  });
-  const comparisonGrid = infographicPanel.querySelector('[data-infogrid="comparison"]');
-  const comparisonVisuals = [
-    ['Две карточки', '<div class="cmp-cards"><div><small>ДО</small><b>24</b></div><div><small>ПОСЛЕ</small><b>68</b></div></div>'],
-    ['Столбцы', '<div class="cmp-bars"><div><i></i><small>ДО</small></div><div><i></i><small>ПОСЛЕ</small></div></div>'],
-    ['Стрелка', '<div class="cmp-arrow"><b>24</b><i>→</i><b>68</b></div>'],
-    ['Полосы', '<div class="cmp-lines"><div><small>ДО</small><i></i><b>24</b></div><div><small>ПОСЛЕ</small><i></i><b>68</b></div></div>'],
-    ['Доли', '<div class="cmp-shares"><div>24</div><div>68</div></div>'],
-    ['Контраст', '<div class="cmp-contrast"><div><small>ДО</small><b>24</b></div><div><small>ПОСЛЕ</small><b>68</b></div></div>'],
-    ['Шкала', '<div class="cmp-axis"><div><i></i><i></i></div><section><b>24</b><b>68</b></section></div>'],
-    ['Кольца', '<div class="cmp-circles"><div><b>24</b></div><div><b>68</b></div></div>'],
-    ['Разница', '<div class="cmp-difference"><small>ИЗМЕНЕНИЕ</small><b>+44</b><div><span>24</span><i>→</i><span>68</span></div></div>'],
-    ['Таблица', '<div class="cmp-table"><div><small>ДО</small><b>24</b></div><div><small>ПОСЛЕ</small><b>68</b></div></div>']
-  ];
-  comparisonVisuals.forEach(([name, markup], i) => {
-    const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
-    card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Сравнение показателей</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
-    card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
-    comparisonGrid.appendChild(card);
-  });
-  const intervalGrid = infographicPanel.querySelector('[data-infogrid="interval"]');
-  const intervalVisuals = [
-    ['Линия времени', '<div class="time-line"><div><i></i><i></i></div><section><b>2020</b><b>2025</b></section><small>5 лет</small></div>'],
-    ['Период', '<div class="time-period"><small>ПЕРИОД</small><b>5 лет</b><div><span>2020</span><i>→</i><span>2025</span></div></div>'],
-    ['Календарь', '<div class="time-calendar"><small>ПРОШЛО</small><b>30</b><span>дней</span></div>'],
-    ['Дуга времени', '<div class="pct-arc"><svg viewBox="0 0 160 90"><path d="M 15 80 A 65 65 0 0 1 145 80"/><path class="pct-progress" d="M 15 80 A 65 65 0 0 1 145 80" pathLength="100"/></svg><b>5 <span>лет</span></b></div>'],
-    ['Отсчёт', '<div class="time-countdown"><small>ОСТАЛОСЬ</small><div><b>03</b><i>:</i><b>24</b></div><span>минуты · секунды</span></div>'],
-    ['Этапы периода', '<div class="time-steps"><div><i></i><i></i><i></i><i></i></div><section><span>2020</span><span>2025</span></section></div>'],
-    ['Две даты', '<div class="time-dates"><div><small>НАЧАЛО</small><b>2020</b></div><i>—</i><div><small>КОНЕЦ</small><b>2025</b></div></div>'],
-    ['Прогресс', '<div class="time-progress"><small>ПРОШЛО</small><b>8 месяцев</b><div><i></i></div><span>из 12 месяцев</span></div>'],
-    ['Часы', '<div class="time-clock"><div><i></i><i></i></div><section><b>24</b><small>часа</small></section></div>'],
-    ['Интервал', '<div class="time-bracket"><div><i></i><i></i></div><b>5 лет</b><section><small>2020</small><small>2025</small></section></div>']
-  ];
-  intervalVisuals.forEach(([name, markup], i) => {
-    const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
-    card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Промежуток времени</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
-    card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
-    intervalGrid.appendChild(card);
-  });
-  const sequenceGrid = infographicPanel.querySelector('[data-infogrid="sequence"]');
-  const sequenceVisuals = [
-    ['Шаги', '<div class="seq-steps"><div><i>1</i><span>Идея</span></div><div><i>2</i><span>План</span></div><div><i>3</i><span>Запуск</span></div></div>'],
-    ['Лента', '<div class="seq-lane"><div><b>01</b><span>Идея</span></div><div><b>02</b><span>План</span></div><div><b>03</b><span>Запуск</span></div></div>'],
-    ['Карточки', '<div class="seq-cards"><div><small>01</small><span>Идея</span></div><div><small>02</small><span>План</span></div><div><small>03</small><span>Запуск</span></div></div>'],
-    ['Цепочка', '<div class="seq-chain"><div>Идея</div><i>→</i><div>План</div><i>→</i><div>Запуск</div></div>'],
-    ['Дорожка', '<div class="seq-road"><div><i></i><i></i><i></i></div><section><span>Идея</span><span>План</span><span>Запуск</span></section></div>'],
-    ['Список', '<div class="seq-list"><div><i>01</i><span>Идея</span></div><div><i>02</i><span>План</span></div><div><i>03</i><span>Запуск</span></div></div>'],
-    ['Ступени', '<div class="seq-stairs"><div><span>01</span></div><div><span>02</span></div><div><span>03</span></div></div>'],
-    ['Разделители', '<div class="seq-separated"><div><small>ЭТАП 01</small><span>Идея</span></div><div><small>ЭТАП 02</small><span>План</span></div><div><small>ЭТАП 03</small><span>Запуск</span></div></div>'],
-    ['Маршрут', '<div class="seq-route"><div><i></i><span>Идея</span></div><div><i></i><span>План</span></div><div><i></i><span>Запуск</span></div></div>'],
-    ['Прогресс', '<div class="seq-progress"><small>ТРИ ЭТАПА</small><div><i></i><i></i><i></i></div><section><span>Идея</span><span>План</span><span>Запуск</span></section></div>']
-  ];
-  sequenceVisuals.forEach(([name, markup], i) => {
-    const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
-    card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">Последовательность</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
-    card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
-    sequenceGrid.appendChild(card);
-  });
-  const newGroups = [
-    ['rating', 'Рейтинг', [
-      ['Звёзды', '<div class="rating-stars"><div>★ ★ ★ ★ ★</div><b>4,8</b><small>оценка</small></div>'],
-      ['Место', '<div class="rating-place"><small>МЕСТО В РЕЙТИНГЕ</small><b>№ 1</b></div>'],
-      ['Три позиции', '<div class="rating-list"><div><i>01</i><span>Первый</span></div><div><i>02</i><span>Второй</span></div><div><i>03</i><span>Третий</span></div></div>'],
-      ['Пьедестал', '<div class="rating-podium"><div>2</div><div>1</div><div>3</div></div>'],
-      ['Оценка', '<div class="rating-badge"><b>4,8</b><small>из 5</small></div>'],
-      ['Шкала оценки', '<div class="rating-meter"><small>ОЦЕНКА</small><b>8,5</b><div><i></i></div><span>из 10</span></div>'],
-      ['Медаль', '<div class="rating-medal"><div>1</div><small>ПЕРВОЕ МЕСТО</small></div>'],
-      ['Строки рейтинга', '<div class="rating-rows"><div><span>01</span><i></i></div><div><span>02</span><i></i></div><div><span>03</span><i></i></div></div>'],
-      ['Топ', '<div class="rating-top"><small>РЕЙТИНГ</small><b>ТОП 10</b><i></i></div>'],
-      ['Результат', '<div class="rating-result"><div><b>9,2</b></div><small>РЕЗУЛЬТАТ</small></div>']
-    ]],
-    ['facts', 'Карточка факта', [
-      ['Короткий факт', '<div class="fact-box"><small>ФАКТ</small><b>Новый рекорд</b><span>Короткое пояснение</span></div>'],
-      ['Цитата', '<div class="fact-quote"><i>“</i><b>Важные слова</b><small>Автор цитаты</small></div>'],
-      ['Заголовок', '<div class="fact-headline"><small>СОБЫТИЕ</small><b>Главная новость</b><i></i></div>'],
-      ['Число и факт', '<div class="fact-number"><b>42</b><div><small>ФАКТ</small><span>Короткое пояснение</span></div></div>'],
-      ['Имя', '<div class="fact-profile"><i></i><div><b>Имя Фамилия</b><small>Должность</small></div></div>'],
-      ['Выноска', '<div class="fact-callout"><i></i><b>Важная деталь</b><small>Короткое пояснение</small></div>'],
-      ['Событие', '<div class="fact-event"><small>2025</small><b>Важное событие</b><span>Короткое пояснение</span></div>'],
-      ['Подчёркивание', '<div class="fact-underline"><small>ГЛАВНОЕ</small><b>Ключевая мысль</b><i></i></div>'],
-      ['Две строки', '<div class="fact-split"><small>ФАКТ</small><b>Короткий заголовок</b><span>Дополнительная деталь</span></div>'],
-      ['Маркер', '<div class="fact-marker"><i></i><div><small>ОБРАТИТЕ ВНИМАНИЕ</small><b>Важная мысль</b></div></div>']
-    ]]
-  ];
-  newGroups.forEach(([type, description, items]) => {
-    const target = infographicPanel.querySelector('[data-infogrid="' + type + '"]');
-    items.forEach(([name, markup], i) => {
-      const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
-      card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">' + description + '</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
-      card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
-      target.appendChild(card);
-    });
-  });
-  const branchPaths = [
-    ['M90 28 V52 Q90 60 80 64 L34 84 M90 52 V84 M100 64 L146 84', [[34,96],[90,96],[146,96]]],
-    ['M36 28 V105 M36 48 H92 M36 72 H92 M36 96 H92', [[118,48],[118,72],[118,96]]],
-    ['M90 30 C90 55 42 57 42 83 M90 30 C90 55 138 57 138 83', [[42,96],[138,96]]],
-    ['M30 30 C30 56 67 49 67 69 C67 89 109 81 109 104', [[30,24],[67,74],[127,108]]],
-    ['M90 62 Q64 50 42 38 M90 62 H35 M90 62 Q64 74 42 90 M90 62 Q116 50 138 38 M90 62 H145 M90 62 Q116 74 138 90', [[32,35],[29,62],[32,95],[148,35],[151,62],[148,95]]],
-    ['M90 25 V50 H45 V75 M90 50 H135 V75 M45 75 V96 M135 75 V96', [[45,96],[135,96]]],
-    ['M32 68 H70 Q90 68 100 48 L130 32 M70 68 Q90 68 100 88 L130 104', [[30,68],[145,28],[145,108]]],
-    ['M90 24 V48 M52 48 H128 M52 48 V70 M128 48 V70 M34 70 H70 M110 70 H146 M34 70 V95 M70 70 V95 M110 70 V95 M146 70 V95', [[34,102],[70,102],[110,102],[146,102]]],
-    ['M90 68 C90 40 56 42 42 30 M90 68 C90 40 124 42 138 30 M90 68 C90 96 56 94 42 106 M90 68 C90 96 124 94 138 106', [[35,27],[145,27],[35,109],[145,109]]],
-    ['M24 70 H66 M66 70 C85 70 88 34 110 34 H140 M66 70 C85 70 88 106 110 106 H140', [[25,70],[150,34],[150,106]]]
-  ];
-  function branchGraphic(index) {
-    const [path, nodes] = branchPaths[index];
-    const origin = /^M(\d+) (\d+)/.exec(path);
-    const overlapsNode = nodes.some(([x, y]) => Math.abs(x - Number(origin[1])) < 18 && Math.abs(y - Number(origin[2])) < 13);
-    return '<svg class="branch-art" viewBox="0 0 180 140" aria-label="Схема ветвления"><path pathLength="100" d="'+path+'"/>' + nodes.map(([x,y], n) => '<g class="branch-node" style="--node:'+n+'"><rect x="'+(x-12)+'" y="'+(y-7)+'" width="24" height="14" rx="7"/><text x="'+x+'" y="'+(y+3)+'">'+(n+1)+'</text></g>').join('') + (overlapsNode ? '' : '<circle class="branch-origin" cx="'+origin[1]+'" cy="'+origin[2]+'" r="4"/>') + '</svg>';
+function attachOriginalBackgrounds(grid,section){
+const legacyBackgroundNames=["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"];
+const backgroundCanvases=[];
+const readVideoTheme=()=>{try{return JSON.parse(localStorage.getItem("clipsvi-theme-settings-v1")||"{}")}catch(_){return {}}};
+const photoBackgroundPalette=()=>readVideoTheme().palettes?.backgrounds||null;
+const colorRgb=hex=>{const h=String(hex||"#2563eb").replace("#","");return /^[0-9a-f]{6}$/i.test(h)?[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(","):"37,99,235"};
+const applyBackgroundPalette=()=>{
+ const p=photoBackgroundPalette();if(!p)return;
+ const background=p.base||"#ffffff",primary=p.glow||p.base||"#2563eb",secondary=p.soft||p.glow||primary;
+ let style=section.querySelector("#clipsvi-photo-background-palette");
+ if(!style){style=document.createElement("style");style.id="clipsvi-photo-background-palette";section.appendChild(style)}
+ style.textContent=".library-background-grid .background-card .background-stage{background:"+background+"!important;background-image:none!important}"+
+ ".library-background-grid .background-stage .matrix{background:transparent!important}"+
+ ".library-background-grid .background-stage .layer:before,.library-background-grid .background-stage .layer:after{--cv-photo-primary:"+primary+"!important;--cv-photo-secondary:"+secondary+"!important}"+
+ ".library-background-grid .background-stage.s1 .layer{background-image:linear-gradient(to right,"+primary+"70 2px,transparent 2px),linear-gradient(to bottom,"+primary+"70 2px,transparent 2px)!important}"+
+ ".library-background-grid .background-stage.s2 .layer:before{background:repeating-conic-gradient(from 0deg at 50% 50%,"+primary+"70 0deg 1.6deg,transparent 1.6deg 8deg)!important}"+
+ ".library-background-grid .background-stage.s3 .layer{background-image:radial-gradient(circle,"+primary+"99 2.4px,transparent 3.1px)!important}"+
+ ".library-background-grid .background-stage.s4 svg{stroke:"+primary+"!important}"+
+ ".library-background-grid .background-stage.s5 .layer:before{background:repeating-linear-gradient(45deg,transparent 0 22px,"+primary+"70 22px 25px,transparent 25px 48px)!important}"+
+ ".library-background-grid .background-stage.s6 .layer{background:conic-gradient(from 0deg at 50% 50%,"+primary+"10,"+primary+"65,"+secondary+"25,"+primary+"55,"+primary+"10)!important}"+
+ ".library-background-grid .background-stage.s7 .cell,.library-background-grid .background-stage.s8 .cell,.library-background-grid .background-stage.s9 .cell{background:"+primary+"!important}"+
+ ".library-background-grid .background-stage.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,"+primary+"88,transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,"+secondary+"77,transparent 60%)!important}"+
+ ".library-background-grid .background-stage.s10 .layer:after{background:radial-gradient(ellipse 40% 30% at 60% 30%,"+primary+"88,transparent 60%),radial-gradient(ellipse 50% 40% at 40% 70%,"+secondary+"77,transparent 60%)!important}";
+ ClipViMotionBackgrounds.setPalette({base:background,glow:primary,soft:secondary});
+};
+
+legacyBackgroundNames.forEach((name,index)=>{
+ const card=document.createElement("article");card.className="background-card";card.dataset.backgroundIndex=String(index);card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-pressed","false");
+ const stage=document.createElement("div");stage.className="background-stage s"+(index+1);
+ if(index<6||index===9){const layer=document.createElement("div");layer.className="layer";stage.appendChild(layer);}
+ if(index===3){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 400 500");svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  svg.innerHTML='<g fill="none" stroke="rgba(37,99,235,.5)" stroke-width="1.8" stroke-linecap="round">'+[0,1,2].map((n)=>'<circle cx="200" cy="250" r="15"><animate attributeName="r" values="15;240" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.9;0.9;0" keyTimes="0;0.18;0.72;1" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="stroke-width" values="2.2;1.2" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/></circle>').join("")+'</g>';
+  stage.querySelector(".layer").appendChild(svg);if(svg.pauseAnimations)svg.pauseAnimations();
+ }
+ if(index>=6&&index<=8){
+  const matrix=document.createElement("div");matrix.className="matrix";
+  const cols=index===7?16:14,rows=Math.round(cols*4/3);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const cell=document.createElement("div");cell.className="cell";
+   if(index===6)cell.style.animationDelay=((Math.sin(x*.55+y*.35)+Math.cos(x*.30-y*.60))*.5*1.5-1.5)+"s";
+   if(index===7){cell.style.animationDelay=(((Math.sin(x*.48+y*.32)+Math.cos(x*.27-y*.55)+Math.sin((x+y)*.18))/3)*1.6-1.6)+"s";}
+   if(index===8){const cx=(cols-1)/2,cy=(rows-1)/2,maxD=Math.hypot(cx,cy)||1,d=Math.hypot(x-cx,y-cy)/maxD;cell.style.animationDelay=(-(1-d)*1.25)+"s";}
+   matrix.appendChild(cell);
   }
-  const chainDesigns = [
-    '<div class="chain-a"><span>Событие</span><i>→</i><span>Действие</span><i>→</i><span>Результат</span></div>',
-    '<div class="chain-b"><div><b>01</b><span>Событие</span></div><div><b>02</b><span>Действие</span></div><div><b>03</b><span>Результат</span></div></div>',
-    '<div class="chain-c"><span>Событие</span><span>Действие</span><span>Результат</span></div>',
-    '<div class="chain-d"><div><small>ПРИЧИНА</small><span>Событие</span></div><i>↓</i><div><small>ДЕЙСТВИЕ</small><span>Процесс</span></div><i>↓</i><div><small>ИТОГ</small><span>Результат</span></div></div>',
-    '<div class="chain-e"><div><i></i><span>Событие</span></div><div><i></i><span>Действие</span></div><div><i></i><span>Результат</span></div></div>',
-    '<div class="chain-f"><div><small>01</small><span>Событие</span></div><div><small>02</small><span>Действие</span></div><div><small>03</small><span>Результат</span></div></div>',
-    '<div class="chain-g"><div><i>1</i><span>Событие</span></div><div><i>2</i><span>Действие</span></div><div><i>3</i><span>Результат</span></div></div>',
-    '<div class="chain-h"><div>Событие</div><div>Действие</div><div>Результат</div></div>',
-    '<div class="chain-i"><div><i></i><span>Событие</span></div><div><i></i><span>Действие</span></div><div><i></i><span>Результат</span></div></div>',
-    '<div class="chain-j"><small>ОТ ПРИЧИНЫ К РЕЗУЛЬТАТУ</small><div><span>Событие</span><span>Действие</span><span>Результат</span></div></div>'
-  ];
-  const diagrams = [
-    ['branch', 'Ветвление', ['Три направления', 'Вертикаль', 'Две ветви', 'Каскад', 'Центр', 'Структура', 'Развилка', 'Уровни', 'Модули', 'Горизонталь']],
-    ['chain', 'Цепочка', ['Три звена', 'Вертикальная', 'Стрелки', 'Карточки', 'Линия', 'Ступени', 'Переходы', 'Лента', 'Маршрут', 'Этапы']]
-  ];
-  diagrams.forEach(([type, description, names]) => {
-    const target = infographicPanel.querySelector('[data-infogrid="' + type + '"]');
-    names.forEach((name, i) => {
-      const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
-      let markup;
-      if (type === 'branch') markup = branchGraphic(i);
-      else markup = chainDesigns[i];
-      card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">' + description + '</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
-      card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
-      target.appendChild(card);
+  stage.appendChild(matrix);
+ }
+ if(index>=10){const canvas=document.createElement("canvas");canvas.className="background-canvas";canvas.dataset.effect=String(index+1);stage.appendChild(canvas);backgroundCanvases.push(canvas);}
+ const label=document.createElement("span");label.className="background-card-label";label.textContent=String(index+1).padStart(2,"0")+" · "+name;
+ stage.appendChild(label);card.appendChild(stage);grid.appendChild(card);
+});
+
+function stopLegacyBackgroundCanvases(){
+ backgroundCanvases.forEach(canvas=>{canvas._active=false;if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
+}
+function startLegacyBackgroundCanvases(canvasIndex){
+ stopLegacyBackgroundCanvases();
+ const canvas=backgroundCanvases[canvasIndex];if(!canvas)return;canvas._active=true;
+ [canvas].forEach(canvas=>{
+  const effect=Number(canvas.dataset.effect),ctx=canvas.getContext("2d");
+  let w=1,h=1,dpr=1,t=0,stars=[],columns=[],lines=[];
+  function resize(){
+   const rect=canvas.parentElement.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);dpr=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+   if(effect===12){stars=Array.from({length:250},()=>({x:(Math.random()-.5)*w*2,y:(Math.random()-.5)*h*2,z:Math.random()*w}));}
+   if(effect===13){const fs=14;columns=Array.from({length:Math.floor(w/fs)},(_,i)=>({x:i*fs+fs/2,y:Math.random()*h-h,speed:1.5+Math.random()*2.5,chars:Array.from({length:Math.floor(Math.random()*12)+6},()=>Math.random()>.5?"1":"0")}));}
+   if(effect===14){const gap=18;lines=Array.from({length:Math.floor(w/gap)},(_,i)=>({x:i*gap+gap/2,y:Math.random()*h,speed:3+Math.random()*4,length:20+Math.random()*40}));}
+  }
+  resize();canvas._resize=resize;
+  let lastFrame=0;
+  function draw(now=0){
+   if(!canvas._active)return;
+   if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}
+   lastFrame=now;
+   const p=photoBackgroundPalette()||{},c1=p.glow||p.base||"#2563eb",c2=p.soft||p.glow||c1;
+   const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
+   if(effect===12||effect===13||effect===14||effect===11)ctx.clearRect(0,0,w,h);
+   if(effect===11){
+    ctx.lineWidth=2.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="rgba("+rgb(c1)+", 0.35)";
+    const numLines=26;
+    for(let i=0;i<numLines;i++){
+     const yBase=(i/(numLines-1))*h,phase=i*.3,amp=15+Math.sin(i*1.5)*8,freq=.006+Math.sin(i*.8)*.002;
+     ctx.beginPath();
+     for(let x=-20;x<=w+20;x+=5){const y=yBase+Math.sin(x*freq+t+phase)*amp+Math.sin(x*.015-t*1.2+i*.5)*12;x===-20?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+     ctx.stroke();
+    }
+    ctx.globalCompositeOperation="source-atop";
+    const shift1=(t*60)%(w*2)-w,grad1=ctx.createLinearGradient(shift1,0,shift1+w,0);
+    grad1.addColorStop(0,"rgba("+rgb(c2)+", 0)");grad1.addColorStop(.5,"rgba("+rgb(c2)+", 0.85)");grad1.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.fillStyle=grad1;ctx.fillRect(0,0,w,h);
+    const shift2=(-t*35)%(w*2),grad2=ctx.createLinearGradient(shift2,0,shift2+w,0);
+    grad2.addColorStop(0,"rgba("+rgb(c2)+", 0)");grad2.addColorStop(.5,"rgba("+rgb(c2)+", 0.9)");grad2.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.fillStyle=grad2;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation="source-over";t+=.025;
+   }else if(effect===12){
+    ctx.fillStyle="rgba("+rgb(c2)+", 0.10)";ctx.fillRect(0,0,w,h);
+    stars.forEach(star=>{const x=w/2+(star.x/star.z)*100,y=h/2+(star.y/star.z)*100,px=w/2+(star.x/(star.z+6))*100,py=h/2+(star.y/(star.z+6))*100;
+     if(x>0&&x<w&&y>0&&y<h){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);const alpha=Math.max(0,1-star.z/w);ctx.strokeStyle="rgba("+rgb(c1)+","+alpha+")";ctx.lineWidth=alpha*2.5;ctx.stroke();}
+     star.z-=4;if(star.z<2){star.z=w*1.2;star.x=(Math.random()-.5)*w*2;star.y=(Math.random()-.5)*h*2;}
     });
-  });
-  const themedGroups = [
-    ['crypto', 'Крипта', [['Курс','BTC','67 240','$'],['Динамика','BTC','+4,2','%'],['Объём торгов','ОБЪЁМ','2,4','млрд $'],['Рыночная доля','ДОЛЯ','54','%'],['Кошелёк','БАЛАНС','0,84','BTC'],['Транзакция','ПЕРЕВОД','0,12','BTC'],['Комиссия','КОМИССИЯ','0,8','$'],['Блок','БЛОК','840 000',''],['Активы','АКТИВЫ','3','монеты'],['Изменение','ЗА НЕДЕЛЮ','−2,1','%']]],
-    ['finance', 'Финансы', [['Баланс','БАЛАНС','125 000','₽'],['Доход','ДОХОД','84 000','₽'],['Расход','РАСХОД','42 000','₽'],['Выручка','ВЫРУЧКА','1,2','млн ₽'],['Прибыль','ПРИБЫЛЬ','240 000','₽'],['Бюджет','БЮДЖЕТ','500 000','₽'],['Динамика','ЗА МЕСЯЦ','+12','%'],['Накопления','ЦЕЛЬ','75','%'],['Сравнение','ПЛАН / ФАКТ','82','%'],['Инвестиции','ПОРТФЕЛЬ','350 000','₽']]],
-    ['ai', 'ИИ', [['Модель','МОДЕЛЬ','AI',''],['Запрос','ПРОМПТ','01','запрос'],['Ответ','ОТВЕТ','02','результат'],['Обработка','ПРОЦЕСС','3','этапа'],['Данные','ДАННЫЕ','1 280','записей'],['Точность','ТОЧНОСТЬ','94','%'],['Скорость','ВРЕМЯ','2,4','сек'],['Контекст','КОНТЕКСТ','128','тыс.'],['Генерация','СОЗДАНО','12','вариантов'],['Автоматизация','ЭКОНОМИЯ','4','часа']]],
-    ['editing', 'Монтаж', [['Таймлайн','ДЛИТЕЛЬНОСТЬ','00:30',''],['Кадры','ЧАСТОТА','30','fps'],['Формат','ФОРМАТ','9:16',''],['Разрешение','КАЧЕСТВО','1080','p'],['Сцены','СЦЕНЫ','08',''],['Склейки','ПЕРЕХОДЫ','05',''],['Звук','ГРОМКОСТЬ','−6','dB'],['Субтитры','ТЕКСТ','12','реплик'],['Скорость','СКОРОСТЬ','1,5','×'],['Экспорт','ГОТОВО','100','%']]],
-    ['it', 'IT', [['Сервер','СТАТУС','ONLINE',''],['Запросы','ЗАПРОСЫ','1 280',''],['Задержка','ОТКЛИК','45','мс'],['Хранилище','ДАННЫЕ','2,4','ГБ'],['Код','ВЕРСИЯ','v1.0',''],['Приложение','ПОЛЬЗОВАТЕЛИ','12 480',''],['Загрузка','НАГРУЗКА','68','%'],['Сеть','СОЕДИНЕНИЯ','256',''],['Безопасность','ЗАЩИТА','АКТИВНА',''],['Разработка','ЭТАП','03','из 05']]]
-  ];
-  themedGroups.forEach(([type, title, items]) => {
-    const target = infographicPanel.querySelector('[data-infogrid="'+type+'"]');
-    items.forEach(([name, label, value, unit], i) => {
-      const card = document.createElement('button'); card.type='button'; card.className='percent-card'; card.style.setProperty('--pct-accent',color);
-      const bars = '<div class="themed-bars">'+[28,47,37,62,54,78,68,92].map((h,n)=>'<i style="--bar:'+h+'%;--order:'+n+'"></i>').join('')+'</div>';
-      const lines = '<div class="themed-lines"><i></i><i></i><i></i></div>';
-      const visual = i%3===0 ? bars : i%3===1 ? '<div class="themed-track"><i></i></div>' : lines;
-      card.innerHTML='<div class="percent-stage"><div class="themed-card themed-style-'+(i%4)+'"><div class="themed-head"><span>'+label+'</span><i></i></div><div class="themed-value">'+value+' <small>'+unit+'</small></div>'+visual+'</div><span class="percent-description">'+title+'</span></div><span class="percent-name">'+String(i+1).padStart(2,'0')+' · '+name+'</span>';
-      card.addEventListener('click',()=>{const stage=card.querySelector('.percent-stage');stage.classList.remove('is-playing');void stage.offsetWidth;stage.classList.add('is-playing');});target.appendChild(card);
+   }else if(effect===13){
+    ctx.clearRect(0,0,w,h);ctx.font="bold 14px monospace";ctx.textAlign="center";ctx.textBaseline="middle";
+    columns.forEach(col=>{
+     col.chars.forEach((char,index)=>{const alpha=(1-index/col.chars.length)*.8;ctx.fillStyle=index===0?"rgba("+rgb(c2)+","+(alpha+.2)+")":"rgba("+rgb(c1)+","+alpha+")";ctx.fillText(char,col.x,col.y-index*14);});
+     col.y+=col.speed;if(col.y-col.chars.length*14>h){col.y=-28;col.speed=1.5+Math.random()*2.5;col.chars=Array.from({length:Math.floor(Math.random()*12)+6},()=>Math.random()>.5?"1":"0");}
+     if(Math.random()<.1){const idx=Math.floor(Math.random()*col.chars.length);col.chars[idx]=Math.random()>.5?"1":"0";}
     });
-  });
-  infographicPanel.querySelectorAll('[data-infotype]').forEach(button => button.addEventListener('click', () => {
-    infographicPanel.querySelectorAll('[data-infotype]').forEach(item => { const selected = item === button; item.classList.toggle('is-active', selected); item.setAttribute('aria-pressed', String(selected)); });
-    infographicPanel.querySelectorAll('[data-infogrid]').forEach(item => { item.hidden = item.dataset.infogrid !== button.dataset.infotype; });
-  }));
-  categories.forEach((name, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'library-category';
-    button.textContent = name;
-    button.addEventListener('click', () => {
-      nav.querySelectorAll('button').forEach(item => {
-        const selected = item === button;
-        item.classList.toggle('is-active', selected);
-        item.setAttribute('aria-pressed', String(selected));
-      });
-      title.textContent = name;
-      backgrounds.panel.hidden = name !== 'Фоны';
-      infographicPanel.hidden = name !== 'Инфографика';
+   }else if(effect===14){
+    ctx.lineWidth=1.8;ctx.lineCap="round";
+    lines.forEach(line=>{const grad=ctx.createLinearGradient(line.x,line.y,line.x,line.y-line.length);grad.addColorStop(0,"rgba("+rgb(c1)+", 0.8)");grad.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.strokeStyle=grad;ctx.beginPath();ctx.moveTo(line.x,line.y);ctx.lineTo(line.x,line.y-line.length);ctx.stroke();line.y+=line.speed;if(line.y-line.length>h){line.y=-line.length;line.speed=3+Math.random()*4;line.length=20+Math.random()*40;}});
+   }
+   canvas._raf=requestAnimationFrame(draw);
+  }
+  draw();
+ });
+}
 
 
-    });
-    nav.appendChild(button);
-    if (index === 0) button.click();
-  });
-  section.append(nav, heading, backgrounds.panel, infographicPanel);
-  const observer = new MutationObserver(() => { if (!section.isConnected) { backgrounds.destroy(); observer.disconnect(); } });
-  observer.observe(document.body, { childList: true, subtree: true });
-  return section;
+
+
+const ClipViMotionBackgrounds=window.ClipViMotionBackgrounds;
+const backgroundNames=[...legacyBackgroundNames,...ClipViMotionBackgrounds.names];
+const motionLibraryCanvases=[];
+legacyBackgroundNames.length;
+ClipViMotionBackgrounds.names.forEach((name,index)=>{
+ const card=document.createElement("article");card.className="background-card";card.dataset.backgroundIndex=String(legacyBackgroundNames.length+index);card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-pressed","false");
+ const stage=document.createElement("div");stage.className="background-stage motion-background-stage";
+ const canvas=document.createElement("canvas");canvas.className="motion-background-canvas";canvas.dataset.effect=String(index);
+ stage.appendChild(canvas);
+ const label=document.createElement("span");label.className="background-card-label";label.textContent=String(legacyBackgroundNames.length+index+1).padStart(2,"0")+" · "+name;
+ stage.appendChild(label);card.appendChild(stage);grid.appendChild(card);motionLibraryCanvases.push(canvas);
+});
+/* Paint one still frame into every motion preview; animation starts only on click. */
+applyBackgroundPalette();
+requestAnimationFrame(()=>{
+ motionLibraryCanvases.forEach((canvas,index)=>{
+  const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(rect.width*dpr);
+  canvas.height=Math.round(rect.height*dpr);
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const state=ClipViMotionBackgrounds.init(index,rect.width,rect.height);
+  ClipViMotionBackgrounds.draw(index,ctx,rect.width,rect.height,.65,0,state);
+ });
+});
+function startMotionLibraryCanvases(activeIndex){
+ stopMotionLibraryCanvases();
+ const p=photoBackgroundPalette()||{};
+ ClipViMotionBackgrounds.setPalette({base:p.base,glow:p.glow||p.base,soft:p.soft||p.glow||p.base});
+ const canvas=motionLibraryCanvases[activeIndex];if(!canvas)return;canvas._active=true;
+ const index=activeIndex;
+ {const ctx=canvas.getContext("2d");let w=1,h=1,dpr=1,t=0,last=performance.now(),state=null;
+  function resize(){const rect=canvas.parentElement.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);state=ClipViMotionBackgrounds.init(index,w,h);}
+  resize();canvas._resize=resize;
+  function draw(now){if(!canvas._active)return;if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;lastFrame=now;t+=dt;ClipViMotionBackgrounds.draw(index,ctx,w,h,t,dt,state);canvas._raf=requestAnimationFrame(draw);}
+  let lastFrame=0;
+  canvas._raf=requestAnimationFrame(draw);
+ }
+}
+function stopMotionLibraryCanvases(){motionLibraryCanvases.forEach(canvas=>{canvas._active=false;if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});}
+function startBackgroundCanvases(index){
+ stopBackgroundCanvases();
+ if(!Number.isInteger(index)||index<0||index>=backgroundNames.length)return;
+ if(index>=10&&index<14)startLegacyBackgroundCanvases(index-10);
+ else if(index>=14)startMotionLibraryCanvases(index-14);
+}
+function stopBackgroundCanvases(){stopLegacyBackgroundCanvases();stopMotionLibraryCanvases();}
+
+const handleResize=()=>{backgroundCanvases.concat(motionLibraryCanvases).forEach(canvas=>{if(canvas._active&&canvas._resize)canvas._resize();});};
+window.addEventListener('resize',handleResize);
+return {start:startBackgroundCanvases,stop:stopBackgroundCanvases,destroy(){stopBackgroundCanvases();window.removeEventListener('resize',handleResize);}};
+}
+
+export function render(){
+ const section=document.createElement('section');section.className='view library-view';
+ section.innerHTML='<div class="library-heading"><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden><div class="subtitle-presets"></div><div class="accent-presets"></div></div><div class="library-icon-panel" hidden></div><div class="library-ui-panel" hidden><iframe class="library-reference-frame ui-reference-frame" src="./ui-reference.html?v=ui-22-vpn-fix-20261216" title="Оригинальная коллекция UI-элементов" loading="lazy"></iframe></div><div class="library-logo-panel" hidden><iframe class="library-reference-frame logo-reference-frame" src="./logos-reference.html?v=logo-only-rounded-4" title="Оригинальная коллекция логотипов" loading="lazy"></iframe></div><div class="library-infographic-panel" hidden><iframe class="library-reference-frame infographic-reference-frame" src="./infographic-reference.html" title="Оригинальная коллекция инфографики" loading="lazy"></iframe></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
+ const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total'),subtitles=section.querySelector('.library-subtitles');
+ const uiPanel=section.querySelector('.library-ui-panel'),logoPanel=section.querySelector('.library-logo-panel'),infographicPanel=section.querySelector('.library-infographic-panel'),iconPanel=section.querySelector('.library-icon-panel');
+ const subtitleControls=createSubtitleLibrary(subtitles.querySelector('.subtitle-presets'));
+ const accentControls=createAccentLibrary(subtitles.querySelector('.accent-presets'));
+ const iconControls=createIconGallery(iconPanel);
+ const backgroundControls=attachOriginalBackgrounds(grid,section);
+
+ let selectedCard=null;
+ const selectCard=card=>{
+  const next=selectedCard===card?null:card;
+  grid.querySelectorAll('.background-card').forEach(item=>{const on=item===next;item.classList.toggle('is-selected',on);item.setAttribute('aria-pressed',String(on));});
+  selectedCard=next;
+  if(next)localStorage.setItem('clipsvi-selected-background',String(Number(next.dataset.backgroundIndex)));
+  grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});
+  if(next){const svg=next.querySelector('.s4 svg');if(svg&&svg.unpauseAnimations)svg.unpauseAnimations();backgroundControls.start(Number(next.dataset.backgroundIndex));}
+  else backgroundControls.stop();
+ };
+ grid.addEventListener('click',e=>{const card=e.target.closest('.background-card');if(card)selectCard(card);});
+ grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.background-card')){e.preventDefault();selectCard(e.target);}});
+ section.querySelectorAll('.library-category').forEach(btn=>btn.addEventListener('click',()=>{
+  section.querySelectorAll('.library-category').forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});
+  const isBackgrounds=btn.dataset.category==='backgrounds';
+  const isSubtitles=btn.dataset.category==='subtitles';
+  const isUi=btn.dataset.category==='ui',isLogos=btn.dataset.category==='logos',isInfographics=btn.dataset.category==='infographics',isIcons=btn.dataset.category==='icons';
+  grid.hidden=heading.hidden=total.hidden=!isBackgrounds;subtitles.hidden=!isSubtitles;iconPanel.hidden=!isIcons;uiPanel.hidden=!isUi;logoPanel.hidden=!isLogos;infographicPanel.hidden=!isInfographics;empty.hidden=isBackgrounds||isSubtitles||isUi||isLogos||isInfographics||isIcons;
+  if(!isSubtitles){subtitleControls.stop();accentControls.stop();}
+  if(!isIcons)iconControls.stop();
+  if(!isBackgrounds){if(!isUi&&!isLogos&&!isInfographics&&!isIcons)empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
+ }));
+ section.querySelectorAll('.library-reference-frame').forEach(frame=>frame.addEventListener('load',()=>{try{const doc=frame.contentDocument;const height=doc.documentElement.scrollHeight;frame.style.height=Math.max(500,height+24)+'px';}catch{}}));
+ const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();subtitleControls.stop();accentControls.stop();iconControls.destroy();observer.disconnect();}});
+ observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
+ return section;
 }

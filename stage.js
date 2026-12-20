@@ -251,10 +251,9 @@ function makeInfo(tpl,A,plan,theme){
   const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.style.setProperty("--h",String(tpl.h??210));stage.innerHTML=plan.html||tpl.html;
   const slots=extractSlots(tpl.name,tpl.html);applySlots(stage,slots,plan.vals||autoVals(tpl.name,slots,plan));
   const ip=theme?.palettes?.infographic;
-   let infoBase=A.info.css.replace(/@font-face\s*\{[^}]*\}/gi, "");
+   let infoBase=A.info.css;
    if(ip){infoBase=infoBase.replace(/#2563eb|#438cff|#60a5fa|#3b82f6/gi,ip.accent).replace(/#1d4ed8|#0ea5e9/gi,ip.data).replace(/#0f172a|#111827/gi,ip.surface).replace(/#ffffff|#fff\b/gi,ip.text).replace(/rgba?\(\s*37\s*,\s*99\s*,\s*235\s*(,\s*[\d.]+)?\s*\)/gi,(m,a)=>a?"rgba("+hexRgb(ip.accent)+a+")":"rgb("+hexRgb(ip.accent)+")");}
-   const font=String(theme?.font||"Montserrat").replace(/["\\]/g, "");
-   const infoCss=infoBase+"\n.stage,.stage *{font-family:'"+font+"',sans-serif!important}"+"\n.stage{--cv-info-surface:"+(ip?.surface||"#17243a")+";--cv-info-accent:"+(ip?.accent||"#2563eb")+";--cv-info-data:"+(ip?.data||"#28c6b7")+";width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;background:transparent!important;display:grid!important;place-items:center!important}";
+   const infoCss=infoBase+"\n.stage{--cv-info-surface:"+(ip?.surface||"#17243a")+";--cv-info-accent:"+(ip?.accent||"#2563eb")+";--cv-info-data:"+(ip?.data||"#28c6b7")+";width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;background:transparent!important;display:grid!important;place-items:center!important}";
   const it=makeItem(infoCss,stage);it.local=true;it.dyn=true;return it;
 }
 function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
@@ -395,24 +394,9 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   function fitIn(it,z,cap){const w=it.node.offsetWidth||it.host.offsetWidth||250,h=it.node.offsetHeight||it.host.offsetHeight||250,s=Math.min(z.w/w,z.h/h,cap||1.2);place(it,z.x+(z.w-w*s)/2,z.y+(z.h-h*s)/2,s,3)}
   function ensure(key,factory,t0){let it=mounted.get(key);if(!it){built++;it=factory();it.t0=t0;it.key=key;it.host.style.visibility="hidden";world.appendChild(it.host);mounted.set(key,it)}return it}
   const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A,project.videoTheme),x=makeItem(b.css,b.node);x.bg=b;return x},0);
-  function fitInfoText(it){
-    const stage=it.node,measure=document.createElement("canvas").getContext("2d");
-    stage.querySelectorAll("*").forEach(el=>{
-      if(el.children.length||el.closest("svg")||el.classList.contains("n"))return;
-      const value=el.dataset.t||el.textContent.trim();if(!value)return;
-      const style=getComputedStyle(el),parent=el.parentElement,available=Math.max(1,Math.min(320,parent?.clientWidth||320)-8);
-      let size=parseFloat(style.fontSize)||12;
-      measure.font=style.fontWeight+" "+size+"px "+style.fontFamily;
-      const width=measure.measureText(value).width;
-      if(width>available){el.style.setProperty("white-space","normal","important");el.style.setProperty("overflow-wrap","anywhere","important");
-        const lines=Math.max(1,Math.ceil(width/available));const height=parent?.clientHeight||225;
-        if(lines*size*1.25>height){size=Math.max(4,size*Math.sqrt(height/(lines*size*1.25)));el.style.setProperty("font-size",size+"px","important");}
-      }
-    });
-  }
-  const useEl=k=>{if(plans[k].key==="none"||plans[k].key==="logo")return null;const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){if(plans[k].key.slice(0,2)==="i:")fitInfoText(it);fitIn(it,zones(k).el);it.placed=true}return it};
+  const useEl=k=>{if(plans[k].key==="none"||plans[k].key==="logo")return null;const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
   function useSub(k,ci){const ch=segs[k].ch[ci],g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci;
-    const segSpec=project.script.segments[k]||{},preset=order[g%order.length],accent=Number(segSpec.subtitleAccent)||((k*3+g)%11)+1;const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset,accent},A,accSets[k],project.videoTheme),ch.a);
+    const segSpec=project.script.segments[k]||{},preset=Number(segSpec.subtitlePreset)||order[g%8],accent=Number(segSpec.subtitleAccent)||((k*3+g)%11)+1;const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset,accent},A,accSets[k],project.videoTheme),ch.a);
     if(!it.placed){const z=zonesOf(k).sub,w=it.node.offsetWidth||200,h=it.node.offsetHeight||70,sc=Math.min(1,z.mw/w);place(it,z.cx-w*sc/2,z.cy-h*sc/2,sc,5);it.placed=true;if(it.acc&&it.acc.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true}}
     return it}
   function pickRef(it){let r=null;for(const a of it.anims){if(a.playState!=="running")continue;if(!r)r=a;try{if(a.effect.getComputedTiming().endTime===Infinity){r=a;break}}catch(_){}}return r}
@@ -451,9 +435,9 @@ function drive(it,lt,playing){
     const ei=useEl(k),lastSeg=k===segs.length-1,exitF=lastSeg?1:cl((s.b-t)/.25);
     let logoT=null;if(P.brands.length){const wc=s.ch.find(c=>P.brands[0].at<c.o+c.words.length)||s.ch[0];logoT=wc.a}
     const logoOn=logoT!==null&&t>=logoT;
-    if(ei){mark("el:"+k,ei);ei.host.style.opacity=String(exitF*(logoOn&&P.key.slice(0,2)!=="i:"?1-cl((t-logoT)/.25):1))}
+    if(ei){mark("el:"+k,ei);ei.host.style.opacity=String(exitF*(logoOn?1-cl((t-logoT)/.25):1))}
     mark("sub:"+k+":"+ci,useSub(k,ci));
-    if(logoOn){const lk="lg:"+k,n=Math.min(3,P.brands.length),withInfo=P.key.slice(0,2)==="i:",lz=withInfo?{x:WR*.76,y:HR*.04,w:WR*.2,h:HR*.13}:vertical?{x:0,y:0,w:WR,h:HR}:z.el,base=Math.min(200,lz.h*(withInfo?1:vertical&&!square?.31:.46),lz.w*.62),li=ensure(lk,()=>makeLogos(P.brands.slice(0,3),Math.round(n===1?base:n===2?base*.8:base*.62),redraw),logoT);
+    if(logoOn){const lk="lg:"+k,n=Math.min(3,P.brands.length),lz=vertical?{x:0,y:0,w:WR,h:HR}:z.el,base=Math.min(200,lz.h*(vertical&&!square?.31:.46),lz.w*.62),li=ensure(lk,()=>makeLogos(P.brands.slice(0,3),Math.round(n===1?base:n===2?base*.8:base*.62),redraw),logoT);
       if(!li.placed){const w=li.node.offsetWidth||base,h=li.node.offsetHeight||base;place(li,lz.x+(lz.w-w)/2,lz.y+(lz.h-h)/2,Math.min(1,lz.w*.9/w,lz.h*.9/h),4);li.placed=true}
       mark(lk,li);li.host.style.opacity=String(exitF)}
     // предсборка следующих узлов: разбор стилей и раскладка происходят заранее, а не в нужный кадр

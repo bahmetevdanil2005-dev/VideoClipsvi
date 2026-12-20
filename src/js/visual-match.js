@@ -163,7 +163,7 @@ export function fitText(value,limit){
 export function applySlotValues(html,values){
  if(!Array.isArray(values)||!values.length)return html;
  const slots=extractSlots(html),doc=new DOMParser().parseFromString("<body>"+html+"</body>","text/html"),map=new Map();
- slots.forEach((slot,i)=>{const raw=values[i];if(raw==null)return;const v=String(raw).trim();if(slot.k==="n"){if(v)map.set("n"+slot.text,v);}else map.set(slot.k+slot.text,v);});
+ slots.forEach((slot,i)=>{const raw=values[i];if(raw==null)return;const v=String(raw).trim();if(slot.k==="n"){if(v)map.set("n"+slot.text,v);}else map.set(slot.k+slot.text,v?fitText(v,slotLimit(slot.text)):"");});
  doc.querySelectorAll("*").forEach(el=>{const d=el.dataset||{};
   if(d.to!==undefined&&map.has("n"+d.to+(d.suf||""))){const v=map.get("n"+d.to+(d.suf||"")),m=/^(\D*?)(\d[\d\s.,]*)(.*)$/.exec(v);if(m){d.to=m[2].replace(/\s/g,"").replace(",",".");d.pre=m[1];d.suf=m[3];}}
   if(d.t&&map.has("t"+d.t))d.t=map.get("t"+d.t);
@@ -207,7 +207,7 @@ function phraseCandidates(text){
 export function fillSlotsLocal(slots,text,facts=[]){
  const nums=numbersIn(text),parts=clauses(text),phrases=phraseCandidates(text),words=keyWords(text,8),pool=[...(facts||[]).filter(f=>f&&!/^\d/.test(String(f)))];
  const taken=new Set();let ni=0,pi=0,qi=0;
- const unique=(value,limit)=>{const v=cap(String(value||"").replace(/\s+/g," ").trim()),key=L(v);if(!v||v.length>limit||taken.has(key))return "";taken.add(key);return v;};
+ const unique=(value,limit)=>{const v=fitText(cap(value),limit),key=L(v);if(!v||v.length>limit||taken.has(key))return "";taken.add(key);return v;};
  return slots.map(slot=>{
   if(slot.k==="n")return nums.length?nums[ni++%nums.length]:slot.text;
   const limit=slotLimit(slot.text),short=slot.text.length<=16,lim=Math.max(12,Math.round(slot.text.length*1.5));
