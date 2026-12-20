@@ -682,7 +682,7 @@ export function render(){
   }
   if(!grid.children.length)grid.innerHTML='<p class="scene-editor-empty">В этой категории пока нет элементов.</p>';
  }
- let editorPreviewFrame=0,activeSceneInfographicPreview=null;
+ let editorPreviewFrame=0,activeSceneInfographicPreview=null,legacyPreview=null,legacyPreviewToken=0;
  let activeSceneIconPreview=null;
  async function renderEditorText(){
   const box=$("[data-editor-text]"),scene=scenes[editingScene];if(!box||!scene||editorChoice?.kind!=="infographic")return;
@@ -737,6 +737,17 @@ export function render(){
     live.appendChild(player);activeSceneIconPreview=player;
    }
   }else if(activeSceneIconPreview){activeSceneIconPreview.remove();activeSceneIconPreview=null;}
+  const legacyToken=++legacyPreviewToken;
+  if(legacyPreview){legacyPreview.host.remove();legacyPreview=null;}
+  let canvasWrap=c.parentElement;
+  if(!canvasWrap.classList.contains("scene-editor-canvas-wrap")){canvasWrap=document.createElement("div");canvasWrap.className="scene-editor-canvas-wrap";c.parentNode.insertBefore(canvasWrap,c);canvasWrap.appendChild(c);}
+  c.classList.toggle("has-legacy-background",bg>=0&&bg<14);
+  if(bg>=0&&bg<14&&window.ClipViStage?.legacyBackgroundPreview){
+   window.ClipViStage.legacyBackgroundPreview(bg,w,h,themeSettings()).then(preview=>{
+    if(!preview)return;if(legacyToken!==legacyPreviewToken||!root.isConnected||$("[data-editor]").hidden)return;
+    legacyPreview=preview;preview.host.className="scene-editor-legacy-background";canvasWrap.insertBefore(preview.host,c);
+   }).catch(error=>console.warn("Не удалось показать фон",error));
+  }
   const started=performance.now();
   const visualImage=choice?.kind==="infographic"?(choice.previewCanvas||null):null;
   const uiDoc=assetFrames.ui?.contentDocument;
@@ -747,7 +758,7 @@ export function render(){
   const bgState=api&&bg>=14?api.init(bg-14,w,h):null;
   function frame(now){
    if($("[data-editor]").hidden||!root.isConnected)return;
-   cx.clearRect(0,0,w,h);cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);
+   cx.clearRect(0,0,w,h);if(bg>=14){cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);}else legacyPreview?.seek((now-started)/1000);
    try{if(api&&bg>=14)api.draw(bg-14,cx,w,h,(now-started)/1000,.016,bgState);}catch(e){}
    const lib=window.__clipsviVisualLibrary;
    const drawContained=(image,x,y,maxWidth,maxHeight)=>{const ratio=Math.min(maxWidth/image.width,maxHeight/image.height);const dw=image.width*ratio,dh=image.height*ratio;cx.drawImage(image,x+(maxWidth-dw)/2,y+(maxHeight-dh)/2,dw,dh);};
@@ -808,7 +819,7 @@ export function render(){
  function htmlToImage(html,cssText=""){const safeCss=String(cssText).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const stageCss=".stage{width:640px!important;height:400px!important;min-width:0!important;aspect-ratio:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;position:relative!important;box-sizing:border-box!important}.stage>*{max-width:100%;max-height:100%}";const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450" viewBox="0 0 720 450"><foreignObject x="0" y="0" width="720" height="450"><div xmlns="http://www.w3.org/1999/xhtml" style="width:720px;height:450px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:transparent"><style>'+safeCss+stageCss+'</style><div style="width:640px;height:400px;position:relative;overflow:hidden;background:transparent">'+html+'</div></div></foreignObject></svg>';const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(url);if(root.isConnected)drawAt(position);};img.onerror=()=>{URL.revokeObjectURL(url);console.warn("ClipsVi: не удалось преобразовать HTML-элемент библиотеки в изображение");};img.src=url;return img;}
  let editorSlotValues=[];
  const hideEditorText=()=>{const box=$("[data-editor-text]");if(box){box.hidden=true;box.innerHTML="";}};
- const closeSceneEditor=()=>{$("[data-editor]").classList.remove("is-open");hideEditorText();};
+ const closeSceneEditor=()=>{legacyPreviewToken++;if(legacyPreview){legacyPreview.host.remove();legacyPreview=null;}$("[data-editor]").classList.remove("is-open");hideEditorText();};
  const editorModal=$("[data-editor]"),editorDialog=editorModal.querySelector(".scene-editor-dialog");
  editorDialog.addEventListener("transitionend",event=>{if(event.target===editorDialog&&event.propertyName==="opacity"&&!editorModal.classList.contains("is-open"))editorModal.hidden=true;});
  $("[data-editor]").querySelectorAll("[data-editor-close]").forEach(b=>b.addEventListener("click",closeSceneEditor));

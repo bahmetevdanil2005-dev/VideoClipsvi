@@ -484,7 +484,12 @@ function drive(it,lt,playing){
   exportBtn.addEventListener("click",()=>view._clipviExport());
   view._ctrl=ctrl;return ctrl;
 }
-window.ClipViStage={mount,legacyBackgroundCanvas(index,width,height,theme){if(index<10||index>13)return null;const item=canvasBg(index+1,width,height,1,theme?.palettes?.backgrounds);item.seek(48);return item.cv;},names:async()=>{const A=await loadAssets();return{info:A.info?A.info.templates.filter(t=>!EXCLUDE.has(t.name)).map(t=>lineOf(t.name,extractSlots(t.name,t.html))):[],ui:A.ui.names.map((n,i)=>lineOf(n,extractSlots(n,A.ui.html[i])))}}};
+window.ClipViStage={mount,async legacyBackgroundPreview(index,width,height,theme){
+  if(index<0||index>13)return null;
+  const A=await loadAssets(),bg=makeBg(index,width,height,1,A,theme),host=document.createElement("div"),shadow=host.attachShadow({mode:"open"}),style=document.createElement("style");
+  style.textContent=bg.css.replace(/:host/g,":host")+"\n:host{display:block;width:100%;height:100%;overflow:hidden}.background-stage{width:100%!important;height:100%!important;max-width:none!important;margin:0!important}";
+  shadow.append(style,bg.node);return {host,seek(seconds){if(bg.canvas)bg.canvas.seek(Math.round(seconds*60));}};
+},legacyBackgroundCanvas(index,width,height,theme){if(index<10||index>13)return null;const item=canvasBg(index+1,width,height,1,theme?.palettes?.backgrounds);item.seek(48);return item.cv;},names:async()=>{const A=await loadAssets();return{info:A.info?A.info.templates.filter(t=>!EXCLUDE.has(t.name)).map(t=>lineOf(t.name,extractSlots(t.name,t.html))):[],ui:A.ui.names.map((n,i)=>lineOf(n,extractSlots(n,A.ui.html[i])))}}};
 
 // ---------- экспорт: те же узлы, кадр за кадром, mp4 ----------
 const FONT_CACHE=new Map();

@@ -1169,3 +1169,4 @@
 .create-view.layout-portrait .create-preview{height:auto;align-self:start;aspect-ratio:9/16}
 
 .scene-asset-thumb .scene-legacy-background{display:block;position:relative;width:90px;height:120px;max-width:100%;border-radius:8px;overflow:hidden}
+.scene-editor-canvas-wrap{position:relative;min-width:0;line-height:0}.scene-editor-canvas-wrap>canvas{position:relative;z-index:1}.scene-editor-canvas-wrap>canvas.has-legacy-background{background:transparent}.scene-editor-legacy-background{position:absolute;inset:0;z-index:0;border-radius:8px;overflow:hidden;pointer-events:none}@media(max-width:700px){.scene-editor-canvas-wrap{width:110px}}@media(max-width:700px){.scene-editor-dialog:has(.scene-editor-text:not([hidden])) .scene-editor-canvas-wrap{width:auto;max-height:110px;aspect-ratio:9/16;margin-inline:auto}}
