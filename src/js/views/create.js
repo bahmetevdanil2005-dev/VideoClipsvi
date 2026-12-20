@@ -272,7 +272,7 @@ export function render(){
  const selectedBg=()=>localStorage.getItem("clipsvi-selected-background");
  const selectedSub=()=>Math.max(1,Math.min(8,Number(localStorage.getItem("clipsvi-selected-subtitle")||choose(8)+1)));
  function resize(){const fmt=$("[data-format]").value.split(":").map(Number);canvas.width=fmt[0]>fmt[1]?1280:fmt[0]===fmt[1]?900:720;canvas.height=fmt[0]>fmt[1]?720:fmt[0]===fmt[1]?900:1280;bgCanvas.width=Math.max(1,Math.ceil(canvas.width*.5));bgCanvas.height=Math.max(1,Math.ceil(canvas.height*.5));bgStates.clear();lastBackgroundScene=null;lastBackgroundTime=-1;}
- function buildScenes(){const api=window.ClipViMotionBackgrounds;const count=api?.count||25;const saved=selectedBg();const chosen=saved===null?null:Number(saved);const pool=Array.from({length:count},(_,i)=>i+14);for(let i=pool.length-1;i>0;i--){const j=choose(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}return result.segments.map((seg,i)=>{const text=seg.text.toLowerCase();let visual="none",glyph="",title="",value="",detail="";if(/(процент|%|рост|сниз|увелич|доля|выруч|доход|миллион|тысяч|числ|статист|в\s*\d)/i.test(text)){visual="infographic";glyph="↗";title="ЦИФРЫ И ФАКТЫ";const m=text.match(/\d+[.,]?\d*\s*%?/);value=m?m[0]:"+24%";detail="показатель из сценария";}else if(/(приложен|сервис|сайт|интерфейс|нажми|кнопк|экран|настройк|смартфон|телефон|платформ|аккаунт)/i.test(text)){visual="ui";glyph="▣";title="ЦИФРОВОЙ ИНТЕРФЕЙС";}else if(/(время|год|месяц|день|час|секунд)/i.test(text)){glyph="◷";}else if(/(деньги|рубл|цена|стоим|оплат|бюджет)/i.test(text)){glyph="₽";}else if(/(идея|создал|изобрел|инновац|нейросет|искусственн)/i.test(text)){glyph="✦";}else if(/(безопас|защит|парол|данн)/i.test(text)){glyph="⌑";}else if(/(видео|ролик|съемк|монтаж)/i.test(text)){glyph="▶";}return({text:seg.text,visual,glyph,title,value,detail,bg:i===0&&chosen!==null&&chosen>=14&&chosen<39?chosen:pool[(i+(chosen!==null&&chosen>=14?1:0))%pool.length],sub:selectedSub()});});}
+ function buildScenes(){const api=window.ClipViMotionBackgrounds;const count=api?.count||25;const saved=selectedBg();const chosen=saved===null?null:Number(saved);const pool=Array.from({length:count},(_,i)=>i+14);for(let i=pool.length-1;i>0;i--){const j=choose(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}return result.segments.map((seg,i)=>{const text=seg.text.toLowerCase();let visual="none",glyph="",title="",value="",detail="";if(/(процент|%|рост|сниз|увелич|доля|выруч|доход|миллион|тысяч|числ|статист|в\s*\d)/i.test(text)){visual="infographic";glyph="↗";title="ЦИФРЫ И ФАКТЫ";const m=text.match(/\d+[.,]?\d*\s*%?/);value=m?m[0]:"+24%";detail="показатель из сценария";}else if(/(приложен|сервис|сайт|интерфейс|нажми|кнопк|экран|настройк|смартфон|телефон|платформ|аккаунт)/i.test(text)){visual="ui";glyph="▣";title="ЦИФРОВОЙ ИНТЕРФЕЙС";}else if(/(время|год|месяц|день|час|секунд)/i.test(text)){glyph="◷";}else if(/(деньги|рубл|цена|стоим|оплат|бюджет)/i.test(text)){glyph="₽";}else if(/(идея|создал|изобрел|инновац|нейросет|искусственн)/i.test(text)){glyph="✦";}else if(/(безопас|защит|парол|данн)/i.test(text)){glyph="⌑";}else if(/(видео|ролик|съемк|монтаж)/i.test(text)){glyph="▶";}return({text:seg.text,visual,glyph,title,value,detail,bg:i===0&&chosen!==null&&chosen>=0&&chosen<14+count?chosen:pool[(i+(chosen!==null&&chosen>=14?1:0))%pool.length],sub:selectedSub()});});}
  function background(scene,t,update=true,dt=.033){
   const api=window.ClipViMotionBackgrounds,w=canvas.width,h=canvas.height,bw=bgCanvas.width,bh=bgCanvas.height,g=bgCtx;
   if(update){
@@ -419,7 +419,7 @@ export function render(){
    if(scene.visualType==="ui")el={kind:"ui",name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined};else if(scene.visualType==="infographic")el={kind:"infographic",name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined};
    else if(scene.visualType==="icon")el={kind:"icon",player:scene._iconPlayer};
    else el={kind:"none"};
-   return{...segment,text:String(segment.text||"").replace(/\[([^\]]+)\]/g,"$1"),el,backgroundIndex:Number(scene.bg)||14,subtitlePreset:scene.subtitle?.preset,subtitleAccent:scene.subtitle?.accent,accents,
+   return{...segment,text:String(segment.text||"").replace(/\[([^\]]+)\]/g,"$1"),el,backgroundIndex:Number.isInteger(Number(scene.bg))?Number(scene.bg):14,subtitlePreset:scene.subtitle?.preset,subtitleAccent:scene.subtitle?.accent,accents,
     ...(scene.logoSrc&&scene.logoName?{brands:[{name:scene.logoName,src:scene.logoSrc}]}:{})};
   });
   const fmt=$("[data-format]").value;
@@ -566,6 +566,8 @@ export function render(){
   Object.entries(names).forEach(([key,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.className=key===editorTab?"is-active":"";b.addEventListener("click",()=>{editorTab=key;editorChoice=null;hideEditorText();renderEditorGrid();drawEditorPreview();});tabs.appendChild(b);});
   const add=node=>grid.appendChild(node);
   if(editorTab==="background"){
+   const legacyNames=["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"];
+   legacyNames.forEach((name,i)=>{if(i>=10){const canvas=window.ClipViStage?.legacyBackgroundCanvas?.(i,90,120,themeSettings());if(canvas){add(assetCard(name,"background",i,canvas));return;}}const preview=document.createElement("span");preview.className="background-stage scene-legacy-background s"+(i+1);if(i<6||i===9){const layer=document.createElement("span");layer.className="layer";preview.appendChild(layer);}if(i>=6&&i<=8){const matrix=document.createElement("span");matrix.className="matrix";for(let n=0;n<140;n++){const cell=document.createElement("span");cell.className="cell";matrix.appendChild(cell);}preview.appendChild(matrix);}add(assetCard(name,"background",i,preview));});
    (api?.names||[]).forEach((name,i)=>add(assetCard(name,"background",i+14,makeBackgroundThumb(i))));
   }else if(editorTab==="subtitle"){
    const source=document.createElement("div");
@@ -923,7 +925,7 @@ export function render(){
         :{kind:"none"};
       const words=scene.subtitle?.words||[];
       const accents=(scene.subtitle?.keywords||[]).map(i=>words[i]).filter(Boolean);
-      return {...segment,text:String(segment.text||"").replace(/\[([^\]]+)\]/g,"$1"),...(el?{el}:{}),...(scene.logoSrc&&scene.logoName?{brands:[{name:scene.logoName,src:scene.logoSrc}]}:{}),accents:[...(segment.accents||[]),...accents],backgroundIndex:Number(scene.bg)||14,subtitlePreset:scene.subtitle?.preset,subtitleAccent:scene.subtitle?.accent};
+      return {...segment,text:String(segment.text||"").replace(/\[([^\]]+)\]/g,"$1"),...(el?{el}:{}),...(scene.logoSrc&&scene.logoName?{brands:[{name:scene.logoName,src:scene.logoSrc}]}:{}),accents:[...(segment.accents||[]),...accents],backgroundIndex:Number.isInteger(Number(scene.bg))?Number(scene.bg):14,subtitlePreset:scene.subtitle?.preset,subtitleAccent:scene.subtitle?.accent};
     });
     const formatValue=$("[data-format]").value;
     const stageProject={

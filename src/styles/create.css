@@ -1167,3 +1167,5 @@
 
 /* Keep the portrait preview independent of neighboring panel heights. */
 .create-view.layout-portrait .create-preview{height:auto;align-self:start;aspect-ratio:9/16}
+
+.scene-asset-thumb .scene-legacy-background{display:block;position:relative;width:90px;height:120px;max-width:100%;border-radius:8px;overflow:hidden}

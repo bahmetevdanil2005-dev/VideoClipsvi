@@ -185,7 +185,7 @@ function makeBg(index,WR,HR,Q,A,theme){
    const bp=theme?.palettes?.backgrounds;
   if(index>=14&&window.ClipViMotionBackgrounds){
     const api=window.ClipViMotionBackgrounds,idx=index-14,bp=theme?.palettes?.backgrounds;
-    if(bp)api.setPalette({glow:bp.glow||bp.base,soft:bp.soft||bp.glow||bp.base});
+    if(bp)api.setPalette({base:bp.base,glow:bp.glow||bp.base,soft:bp.soft||bp.glow||bp.base});
     const stage=document.createElement("div");stage.className="background-stage cv-motion-background";
     stage.style.cssText="width:"+WR+"px;height:"+HR+"px;aspect-ratio:auto;overflow:hidden";
     const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(WR));cv.height=Math.max(1,Math.round(HR));
@@ -484,7 +484,7 @@ function drive(it,lt,playing){
   exportBtn.addEventListener("click",()=>view._clipviExport());
   view._ctrl=ctrl;return ctrl;
 }
-window.ClipViStage={mount,names:async()=>{const A=await loadAssets();return{info:A.info?A.info.templates.filter(t=>!EXCLUDE.has(t.name)).map(t=>lineOf(t.name,extractSlots(t.name,t.html))):[],ui:A.ui.names.map((n,i)=>lineOf(n,extractSlots(n,A.ui.html[i])))}}};
+window.ClipViStage={mount,legacyBackgroundCanvas(index,width,height,theme){if(index<10||index>13)return null;const item=canvasBg(index+1,width,height,1,theme?.palettes?.backgrounds);item.seek(48);return item.cv;},names:async()=>{const A=await loadAssets();return{info:A.info?A.info.templates.filter(t=>!EXCLUDE.has(t.name)).map(t=>lineOf(t.name,extractSlots(t.name,t.html))):[],ui:A.ui.names.map((n,i)=>lineOf(n,extractSlots(n,A.ui.html[i])))}}};
 
 // ---------- экспорт: те же узлы, кадр за кадром, mp4 ----------
 const FONT_CACHE=new Map();
