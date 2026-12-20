@@ -183,6 +183,23 @@ export function render(){
  const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total'),subtitles=section.querySelector('.library-subtitles');
  const uiPanel=section.querySelector('.library-ui-panel'),logoPanel=section.querySelector('.library-logo-panel'),infographicPanel=section.querySelector('.library-infographic-panel'),iconPanel=section.querySelector('.library-icon-panel');
  const newInfographicPanel=document.createElement('section');newInfographicPanel.className='new-infographic-panel';newInfographicPanel.hidden=true;const newHeading=document.createElement('h2');newHeading.textContent='Новые варианты';newInfographicPanel.append(newHeading,createNewInfographics());infographicPanel.after(newInfographicPanel);
+ const oldGallery=document.createElement('div');oldGallery.className='original-infographic-gallery';oldGallery.innerHTML='<div class="infographic-types"><span class="library-category is-active">Прежние варианты</span></div><p class="infographic-hint">Нажмите на карточку, чтобы повторить анимацию.</p><div class="percent-grid"></div>';
+ const sourceFrame=infographicPanel.querySelector('.infographic-reference-frame');sourceFrame.loading='eager';sourceFrame.classList.add('original-infographic-source');infographicPanel.prepend(oldGallery);
+ function renderOriginalInfographics(){
+  const api=sourceFrame.contentWindow?.clipviInfographicLibrary;if(!api?.templates)return;
+  const grid=oldGallery.querySelector('.percent-grid');grid.replaceChildren();
+  api.templates.forEach((template,index)=>{
+   const card=document.createElement('button');card.type='button';card.className='percent-card';
+   const preview=document.createElement('div');preview.className='percent-stage original-infographic-preview';
+   const host=document.createElement('div');host.className='original-infographic-host';const shadow=host.attachShadow({mode:'open'});
+   const style=document.createElement('style');style.textContent=api.css.replace(/:root/g,':host')+'\n:host{display:block;width:360px;height:225px;color:#fff;font:500 15px/1.3 Montserrat,system-ui,sans-serif}.stage{width:360px!important;height:225px!important;max-width:none!important;margin:0!important;overflow:hidden!important}';
+   const stage=document.createElement('div');stage.className='stage';stage.style.setProperty('--h',String(template.h));stage.innerHTML=template.html;shadow.append(style,stage);
+   const label=document.createElement('span');label.className='percent-name';label.textContent=String(index+1).padStart(2,'0')+' · '+template.name;
+   preview.appendChild(host);card.append(preview,label);card.addEventListener('click',()=>api.mount(stage,index));grid.appendChild(card);
+  });
+ }
+ sourceFrame.addEventListener('load',renderOriginalInfographics);
+ if(sourceFrame.contentWindow?.clipviInfographicLibrary)renderOriginalInfographics();
  const subtitleControls=createSubtitleLibrary(subtitles.querySelector('.subtitle-presets'));
  const accentControls=createAccentLibrary(subtitles.querySelector('.accent-presets'));
  const iconControls=createIconGallery(iconPanel);
