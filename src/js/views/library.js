@@ -1,3 +1,4 @@
+import { createNewInfographics } from '../components/new-infographics.js';
 import '../components/motion-backgrounds.js';
 import { createSubtitleLibrary, createAccentLibrary } from '../components/subtitles.js';
 import { createIconGallery } from '../components/icon-gallery.js';
@@ -181,6 +182,7 @@ export function render(){
  section.innerHTML='<div class="library-heading"><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden><div class="subtitle-presets"></div><div class="accent-presets"></div></div><div class="library-icon-panel" hidden></div><div class="library-ui-panel" hidden><iframe class="library-reference-frame ui-reference-frame" src="./ui-reference.html?v=ui-22-vpn-fix-20261216" title="Оригинальная коллекция UI-элементов" loading="lazy"></iframe></div><div class="library-logo-panel" hidden><iframe class="library-reference-frame logo-reference-frame" src="./logos-reference.html?v=logo-only-rounded-4" title="Оригинальная коллекция логотипов" loading="lazy"></iframe></div><div class="library-infographic-panel" hidden><iframe class="library-reference-frame infographic-reference-frame" src="./infographic-reference.html" title="Оригинальная коллекция инфографики" loading="lazy"></iframe></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
  const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total'),subtitles=section.querySelector('.library-subtitles');
  const uiPanel=section.querySelector('.library-ui-panel'),logoPanel=section.querySelector('.library-logo-panel'),infographicPanel=section.querySelector('.library-infographic-panel'),iconPanel=section.querySelector('.library-icon-panel');
+ const newInfographicPanel=document.createElement('section');newInfographicPanel.className='new-infographic-panel';newInfographicPanel.hidden=true;const newHeading=document.createElement('h2');newHeading.textContent='Новые варианты';newInfographicPanel.append(newHeading,createNewInfographics());infographicPanel.after(newInfographicPanel);
  const subtitleControls=createSubtitleLibrary(subtitles.querySelector('.subtitle-presets'));
  const accentControls=createAccentLibrary(subtitles.querySelector('.accent-presets'));
  const iconControls=createIconGallery(iconPanel);
@@ -198,12 +200,12 @@ export function render(){
  };
  grid.addEventListener('click',e=>{const card=e.target.closest('.background-card');if(card)selectCard(card);});
  grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.background-card')){e.preventDefault();selectCard(e.target);}});
- section.querySelectorAll('.library-category').forEach(btn=>btn.addEventListener('click',()=>{
-  section.querySelectorAll('.library-category').forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});
+ section.querySelectorAll('.library-categories .library-category').forEach(btn=>btn.addEventListener('click',()=>{
+  section.querySelectorAll('.library-categories .library-category').forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});
   const isBackgrounds=btn.dataset.category==='backgrounds';
   const isSubtitles=btn.dataset.category==='subtitles';
   const isUi=btn.dataset.category==='ui',isLogos=btn.dataset.category==='logos',isInfographics=btn.dataset.category==='infographics',isIcons=btn.dataset.category==='icons';
-  grid.hidden=heading.hidden=total.hidden=!isBackgrounds;subtitles.hidden=!isSubtitles;iconPanel.hidden=!isIcons;uiPanel.hidden=!isUi;logoPanel.hidden=!isLogos;infographicPanel.hidden=!isInfographics;empty.hidden=isBackgrounds||isSubtitles||isUi||isLogos||isInfographics||isIcons;
+  grid.hidden=heading.hidden=total.hidden=!isBackgrounds;subtitles.hidden=!isSubtitles;iconPanel.hidden=!isIcons;uiPanel.hidden=!isUi;logoPanel.hidden=!isLogos;infographicPanel.hidden=!isInfographics;newInfographicPanel.hidden=!isInfographics;empty.hidden=isBackgrounds||isSubtitles||isUi||isLogos||isInfographics||isIcons;
   if(!isSubtitles){subtitleControls.stop();accentControls.stop();}
   if(!isIcons)iconControls.stop();
   if(!isBackgrounds){if(!isUi&&!isLogos&&!isInfographics&&!isIcons)empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
