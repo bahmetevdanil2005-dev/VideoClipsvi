@@ -192,7 +192,7 @@ export function render(){
    const card=document.createElement('button');card.type='button';card.className='percent-card';
    const preview=document.createElement('div');preview.className='percent-stage original-infographic-preview';
    const host=document.createElement('div');host.className='original-infographic-host';const shadow=host.attachShadow({mode:'open'});
-   const style=document.createElement('style');style.textContent=api.css.replace(/:root/g,':host')+'\n:host{display:block;width:360px;height:225px;color:#fff;font:500 15px/1.3 Montserrat,system-ui,sans-serif}.stage{width:360px!important;height:225px!important;max-width:none!important;margin:0!important;overflow:hidden!important}';
+   const style=document.createElement('style');style.textContent=api.css.replace(/:root/g,':host')+'\n:host{display:block;width:360px;height:225px;color:#fff;font:500 15px/1.3 Montserrat,system-ui,sans-serif}.stage{width:360px!important;height:225px!important;max-width:none!important;margin:0!important;overflow:hidden!important;background:transparent!important}';
    const stage=document.createElement('div');stage.className='stage';stage.style.setProperty('--h',String(template.h));stage.innerHTML=template.html;shadow.append(style,stage);
    const label=document.createElement('span');label.className='percent-name';label.textContent=String(index+1).padStart(2,'0')+' · '+template.name;
    preview.appendChild(host);card.append(preview,label);card.addEventListener('click',()=>api.mount(stage,index));grid.appendChild(card);
