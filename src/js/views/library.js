@@ -154,6 +154,35 @@ export function render() {
       target.appendChild(card);
     });
   });
+  const compositionShapes = [
+    '<rect x="20" y="54" width="64" height="42" rx="4"/><rect class="tone-2" x="88" y="54" width="42" height="42" rx="4"/><rect class="tone-3" x="134" y="54" width="26" height="42" rx="4"/>',
+    '<circle class="ring-base" cx="90" cy="70" r="46"/><circle class="pie-one" cx="90" cy="70" r="23"/><circle class="pie-two" cx="90" cy="70" r="23"/>',
+    '<rect x="20" y="34" width="140" height="12" rx="6"/><rect class="tone-2" x="20" y="64" width="105" height="12" rx="6"/><rect class="tone-3" x="20" y="94" width="65" height="12" rx="6"/>',
+    '<rect x="22" y="30" width="62" height="62" rx="6"/><rect class="tone-2" x="90" y="30" width="30" height="62" rx="6"/><rect class="tone-3" x="126" y="30" width="30" height="62" rx="6"/>',
+    '<rect x="28" y="34" width="30" height="80" rx="4"/><rect class="tone-2" x="75" y="54" width="30" height="60" rx="4"/><rect class="tone-3" x="122" y="74" width="30" height="40" rx="4"/>',
+    '<circle cx="28" cy="38" r="5"/><rect x="43" y="34" width="90" height="8" rx="4"/><circle class="tone-2" cx="28" cy="69" r="5"/><rect class="tone-2" x="43" y="65" width="70" height="8" rx="4"/><circle class="tone-3" cx="28" cy="100" r="5"/><rect class="tone-3" x="43" y="96" width="50" height="8" rx="4"/>',
+    '<circle class="ring-base" cx="90" cy="70" r="40"/><circle class="donut-one" cx="90" cy="70" r="40"/><circle class="donut-two" cx="90" cy="70" r="40"/>',
+    '<rect x="31" y="28" width="118" height="24" rx="5"/><rect class="tone-2" x="31" y="57" width="76" height="24" rx="5"/><rect class="tone-3" x="112" y="57" width="37" height="24" rx="5"/><rect class="tone-3" x="31" y="86" width="118" height="12" rx="5"/>',
+    '<circle cx="48" cy="70" r="28"/><circle class="tone-2" cx="105" cy="70" r="21"/><circle class="tone-3" cx="148" cy="70" r="14"/>',
+    '<rect x="24" y="28" width="132" height="25" rx="12"/><rect class="tone-2" x="24" y="58" width="132" height="25" rx="12"/><rect class="tone-3" x="24" y="88" width="132" height="25" rx="12"/>'
+  ];
+  const branchPaths = [
+    ['M90 28 V52 Q90 60 80 64 L34 84 M90 52 V84 M100 64 L146 84', [[34,96],[90,96],[146,96]]],
+    ['M36 28 V105 M36 48 H92 M36 72 H92 M36 96 H92', [[118,48],[118,72],[118,96]]],
+    ['M90 30 C90 55 42 57 42 83 M90 30 C90 55 138 57 138 83', [[42,96],[138,96]]],
+    ['M30 30 C30 56 67 49 67 69 C67 89 109 81 109 104', [[30,24],[67,74],[127,108]]],
+    ['M90 62 Q64 50 42 38 M90 62 H35 M90 62 Q64 74 42 90 M90 62 Q116 50 138 38 M90 62 H145 M90 62 Q116 74 138 90', [[32,35],[29,62],[32,95],[148,35],[151,62],[148,95]]],
+    ['M90 25 V50 H45 V75 M90 50 H135 V75 M45 75 V96 M135 75 V96', [[45,96],[135,96]]],
+    ['M32 68 H70 Q90 68 100 48 L130 32 M70 68 Q90 68 100 88 L130 104', [[30,68],[145,28],[145,108]]],
+    ['M90 24 V48 M52 48 H128 M52 48 V70 M128 48 V70 M34 70 H70 M110 70 H146 M34 70 V95 M70 70 V95 M110 70 V95 M146 70 V95', [[34,102],[70,102],[110,102],[146,102]]],
+    ['M90 68 C90 40 56 42 42 30 M90 68 C90 40 124 42 138 30 M90 68 C90 96 56 94 42 106 M90 68 C90 96 124 94 138 106', [[35,27],[145,27],[35,109],[145,109]]],
+    ['M24 70 H66 M66 70 C85 70 88 34 110 34 H140 M66 70 C85 70 88 106 110 106 H140', [[25,70],[150,34],[150,106]]]
+  ];
+  function branchGraphic(index) {
+    const [path, nodes] = branchPaths[index];
+    const origin = /^M(\d+) (\d+)/.exec(path);
+    return '<svg class="branch-art" viewBox="0 0 180 140" aria-label="Схема ветвления"><path pathLength="100" d="'+path+'"/>' + nodes.map(([x,y], n) => '<g class="branch-node" style="--node:'+n+'"><rect x="'+(x-12)+'" y="'+(y-7)+'" width="24" height="14" rx="7"/><text x="'+x+'" y="'+(y+3)+'">'+(n+1)+'</text></g>').join('') + '<circle class="branch-origin" cx="'+origin[1]+'" cy="'+origin[2]+'" r="5"/></svg>';
+  }
   const diagrams = [
     ['composition', 'Состав', ['Сегменты', 'Доли', 'Полосы', 'Плитки', 'Столбцы', 'Список', 'Кольцо', 'Структура', 'Пропорции', 'Три части']],
     ['branch', 'Ветвление', ['Три направления', 'Вертикаль', 'Две ветви', 'Каскад', 'Центр', 'Структура', 'Развилка', 'Уровни', 'Модули', 'Горизонталь']],
@@ -164,8 +193,8 @@ export function render() {
     names.forEach((name, i) => {
       const card = document.createElement('button'); card.type = 'button'; card.className = 'percent-card'; card.style.setProperty('--pct-accent', color);
       let markup;
-      if (type === 'composition') markup = '<div class="dg-composition dg-variant-' + i + '"><div class="dg-shapes"><i></i><i></i><i></i></div><div class="dg-labels"><span>Часть 1</span><span>Часть 2</span><span>Часть 3</span></div></div>';
-      else if (type === 'branch') markup = '<div class="dg-branch dg-variant-' + i + '"><div class="dg-root">Тема</div><div class="dg-stem"></div><div class="dg-nodes"><span>Направление 1</span><span>Направление 2</span><span>Направление 3</span></div></div>';
+      if (type === 'composition') markup = '<div class="composition-new"><svg viewBox="0 0 180 140" aria-label="Состав из трёх частей">' + compositionShapes[i] + '</svg><div class="composition-legend"><span>Часть 1</span><span>Часть 2</span><span>Часть 3</span></div></div>';
+      else if (type === 'branch') markup = branchGraphic(i);
       else markup = '<div class="dg-chain dg-variant-' + i + '"><span>Событие</span><i>→</i><span>Действие</span><i>→</i><span>Результат</span></div>';
       card.innerHTML = '<div class="percent-stage"><div class="percent-art">' + markup + '</div><span class="percent-description">' + description + '</span></div><span class="percent-name">' + String(i + 1).padStart(2, '0') + ' · ' + name + '</span>';
       card.addEventListener('click', () => { const stage = card.querySelector('.percent-stage'); stage.classList.remove('is-playing'); void stage.offsetWidth; stage.classList.add('is-playing'); });
