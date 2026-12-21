@@ -1,0 +1,13 @@
+:root[data-ui-theme="dark"]{color-scheme:dark;--bg:#101216;--surface:#171a20;--surface-2:#1e232b;--ui-card:#1e232b;--ui-elevated:#292f39;--text:#f5f7fb;--muted:#a1acbc;--line:rgba(160,177,200,.14)}
+:root[data-ui-theme="light"]{color-scheme:light;--bg:#f5f6f8;--surface:#fff;--surface-2:#eceff3;--ui-card:#eceff3;--ui-elevated:#e1e5eb;--text:#171d28;--muted:#5e6a7a;--line:rgba(55,74,101,.16)}
+:root[data-ui-theme] body{background:var(--bg);color:var(--text)}
+:root[data-ui-theme] .settings-card,:root[data-ui-theme] .create-controls,:root[data-ui-theme] .create-script,:root[data-ui-theme] .project-card,:root[data-ui-theme] .placeholder-panel{background:var(--surface)!important;border-color:var(--line)!important}
+:root[data-ui-theme] .settings-card h2,:root[data-ui-theme] .settings-heading h1,:root[data-ui-theme] .project-card-info h2,:root[data-ui-theme] .create-script-head,:root[data-ui-theme] .placeholder-title{color:var(--text)!important}
+:root[data-ui-theme] .ui-theme-card{margin-bottom:18px}
+:root[data-ui-theme="light"] .app-header,:root[data-ui-theme="light"] .header-section-title,:root[data-ui-theme="light"] .brand{color:var(--text)}
+:root[data-ui-theme="light"] .create-label,:root[data-ui-theme="light"] .settings-hint,:root[data-ui-theme="light"] .settings-color-row b,:root[data-ui-theme="light"] .settings-card-head p{color:var(--muted)!important}
+:root[data-ui-theme="light"] .create-label textarea,:root[data-ui-theme="light"] .create-label input,:root[data-ui-theme="light"] .scene-row textarea,:root[data-ui-theme="light"] .cv-select-trigger{background:var(--ui-card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-ui-theme="light"] .library-category,:root[data-ui-theme="light"] .settings-seg button{background:var(--ui-card);color:var(--text);border-color:var(--line)}
+:root[data-ui-theme="light"] .settings-seg button.is-active{background:#286be6;color:#fff}
+:root[data-ui-theme="light"] .floating-island,:root[data-ui-theme="light"] .island{background:var(--surface)!important;border-color:var(--line)!important}
+:root[data-ui-theme="dark"]{--accent:#3984ff!important}:root[data-ui-theme="light"]{--accent:#286be6!important}

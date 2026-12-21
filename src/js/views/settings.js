@@ -71,6 +71,7 @@ export function render() {
       <p class="view-description">Создай собственный стиль ClipsVi. Изменения можно предварительно посмотреть и в любой момент вернуть стандартную тему.</p></div>
       <button class="settings-reset" type="button" data-reset>${icon('rotate-ccw')} <span>По умолчанию</span></button>
     </div>
+    <div class="settings-card ui-theme-card"><div class="settings-card-head"><div><span class="settings-index">◐</span><h2>Тема интерфейса</h2></div><p>Выбери оформление приложения</p></div><div class="settings-seg" role="group" aria-label="Тема интерфейса"><button type="button" data-ui-theme="dark">Тёмная</button><button type="button" data-ui-theme="light">Светлая</button></div></div>
     <div class="settings-layout">
       <div class="settings-main">
         <section class="settings-card">
@@ -125,6 +126,10 @@ export function render() {
   if (!FONT_FILES[value.accentFont]) value.accentFont = DEFAULT_ACCENT;
   let fontTarget = 'font';
   let imageData = null, pickSlot = 0;
+  section.querySelectorAll('[data-ui-theme]').forEach(button => {
+    const sync = () => { const selected = document.documentElement.dataset.uiTheme === button.dataset.uiTheme; button.classList.toggle('is-active', selected); button.setAttribute('aria-pressed', String(selected)); };
+    button.addEventListener('click', () => { document.documentElement.dataset.uiTheme = button.dataset.uiTheme; try { localStorage.setItem('clipsvi-ui-theme', button.dataset.uiTheme); } catch (_) {} section.querySelectorAll('[data-ui-theme]').forEach(item => { const selected = item === button; item.classList.toggle('is-active', selected); item.setAttribute('aria-pressed', String(selected)); }); }); sync();
+  });
   const colorInputs = [...section.querySelectorAll('[data-color]')];
   const hexInputs = [...section.querySelectorAll('[data-hex]')];
   const paletteBox = section.querySelector('[data-palette]');

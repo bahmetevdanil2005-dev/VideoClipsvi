@@ -7,6 +7,7 @@ import * as create from './views/create.js';
 import * as news from './views/news.js';
 import * as settings from './views/settings.js';
 settings.applySavedTheme();
+try { document.documentElement.dataset.uiTheme = localStorage.getItem('clipsvi-ui-theme') === 'light' ? 'light' : 'dark'; } catch (_) { document.documentElement.dataset.uiTheme = 'dark'; }
 
 const views = { projects, library, create, news, settings };
 const viewTitles = { projects: 'Проекты', create: 'Создать видео', library: 'Библиотека', news: 'Новости', settings: 'Настройки' };
