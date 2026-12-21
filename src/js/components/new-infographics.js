@@ -198,10 +198,31 @@ export function createNewInfographics() {
     const target = infographicPanel.querySelector('[data-infogrid="'+type+'"]');
     items.forEach(([name, label, value, unit], i) => {
       const card = document.createElement('button'); card.type='button'; card.className='percent-card'; card.style.setProperty('--pct-accent',color);
-      const bars = '<div class="themed-bars">'+[28,47,37,62,54,78,68,92].map((h,n)=>'<i style="--bar:'+h+'%;--order:'+n+'"></i>').join('')+'</div>';
-      const lines = '<div class="themed-lines"><i></i><i></i><i></i></div>';
-      const visual = i%3===0 ? bars : i%3===1 ? '<div class="themed-track"><i></i></div>' : lines;
-      card.innerHTML='<div class="percent-stage"><div class="themed-card themed-style-'+(i%4)+'"><div class="themed-head"><span>'+label+'</span><i></i></div><div class="themed-value">'+value+' <small>'+unit+'</small></div>'+visual+'</div><span class="percent-description">'+title+'</span></div><span class="percent-name">'+String(i+1).padStart(2,'0')+' · '+name+'</span>';
+      const icons = {
+        crypto:['₿','↗','⇄','◔','▣','↗','◇','▦','◈','↘'],
+        finance:['₽','↓','↑','▥','+','◫','↗','◎','≍','▤'],
+        ai:['✦','⌨','✧','⋯','▦','◎','◷','≋','◇','⚙'],
+        editing:['▤','▥','▯','▣','▦','◫','♫','≡','▶','✓'],
+        it:['▰','⇄','◷','▤','</>','♙','◔','⌘','⌑','✓']
+      };
+      const spark = '<svg class="topic-spark" viewBox="0 0 120 46" aria-hidden="true"><path pathLength="100" d="M2 36 L23 29 L39 33 L55 18 L70 23 L88 9 L118 14"/></svg>';
+      const bars = '<div class="topic-bars">'+[28,47,38,72,54,86].map((h,n)=>'<i style="--bar:'+h+'%;--order:'+n+'"></i>').join('')+'</div>';
+      const track = '<div class="topic-track"><i></i></div>';
+      const icon = '<div class="topic-icon">'+icons[type][i]+'</div>';
+      const text = '<div class="topic-text"><small>'+label+'</small><b>'+value+' <em>'+unit+'</em></b></div>';
+      const layouts = [
+        '<div class="topic-row">'+icon+text+'</div>'+spark,
+        '<div class="topic-centered">'+icon+text+'</div>'+track,
+        '<div class="topic-metric">'+text+bars+'</div>',
+        '<div class="topic-split">'+icon+'<div>'+text+track+'</div></div>',
+        '<div class="topic-outline">'+text+icon+'</div>',
+        '<div class="topic-flow"><span>ОТ</span><i>→</i>'+icon+'<i>→</i><span>ДО</span></div>'+text,
+        '<div class="topic-ticket">'+icon+'<div>'+text+'</div></div>',
+        '<div class="topic-stack"><div>'+icon+text+'</div><div>'+bars+'</div></div>',
+        '<div class="topic-ring">'+icon+'</div>'+text,
+        '<div class="topic-banner"><small>'+label+'</small><div>'+icon+'<b>'+value+' <em>'+unit+'</em></b></div></div>'+spark
+      ];
+      card.innerHTML='<div class="percent-stage"><div class="topic-visual topic-'+type+' topic-layout-'+i+'">'+layouts[i]+'</div><span class="percent-description">'+title+' · пример</span></div><span class="percent-name">'+String(i+1).padStart(2,'0')+' · '+name+'</span>';
       card.addEventListener('click',()=>{const stage=card.querySelector('.percent-stage');stage.classList.remove('is-playing');void stage.offsetWidth;stage.classList.add('is-playing');});target.appendChild(card);
     });
   });
