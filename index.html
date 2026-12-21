@@ -1,34 +1,66 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#050608">
-  <meta name="description" content="ClipsVi — пространство для создания видео.">
-  <title>ClipsVi</title>
-  <script defer src="https://unpkg.com/lucide@0.468.0"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <link rel="preload" href="./fonts/montserrat/montserrat-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./fonts/montserrat/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./src/styles/base.css">
-  <link rel="stylesheet" href="./src/styles/library.css">
-  <link rel="stylesheet" href="./src/styles/create.css">
-  <link rel="stylesheet" href="./src/styles/header.css">
-  <link rel="stylesheet" href="./src/styles/island.css">
-  <link rel="stylesheet" href="./src/styles/transitions.css">
-  <link rel="stylesheet" href="./src/styles/news.css">
-  <link rel="stylesheet" href="./src/styles/settings.css">
-  <link rel="stylesheet" href="./src/styles/mobile.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="ClipsVi — пространство для создания коротких видео: от идеи до готового ролика.">
+  <title>ClipsVi — идеи в движении</title>
+  <link rel="stylesheet" href="./src/styles/landing.css">
 </head>
 <body>
-  <div class="app-shell">
-    <div id="app-header"></div>
-    <main id="app-content" class="app-content" aria-live="polite"></main>
-    <div id="app-island"></div>
-  </div>
-  <script src="./mp4-muxer.js"></script>
-  <script src="./stage.js"></script>
-  <script type="module" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.10.0/dist/dotlottie-wc.js"></script>
-  <script type="module" src="./src/js/app.js"></script>
+  <header class="topbar" id="top">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="#top" aria-label="ClipsVi — главная"><span class="logo-mark">c.</span><span>clipsvi</span></a>
+      <nav class="desktop-nav" aria-label="Навигация"><a href="#features">Возможности</a><a href="#how">Как это работает</a><a href="#pricing">Тарифы</a></nav>
+      <a class="top-action" href="./app.html">Открыть редактор <span>↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> ПРОСТРАНСТВО ДЛЯ ВАШИХ ИДЕЙ</div>
+        <h1>Истории, которые<br><span>хочется смотреть.</span></h1>
+        <p>Превращайте идеи в короткие видео. Сценарий, озвучка и визуальное оформление — в одном пространстве.</p>
+        <div class="hero-actions"><a class="button primary" href="./app.html">Начать создавать <span>↗</span></a><a class="text-link" href="#how"><span class="play-circle">▶</span> Как это работает</a></div>
+        <div class="hero-note"><span class="tiny-spark">✳</span> От первого слова до последнего кадра</div>
+      </div>
+      <div class="hero-art reveal" aria-label="Иллюстрация интерфейса создания видео">
+        <div class="art-glow"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="editor-shell">
+          <div class="editor-top"><div class="editor-brand"><span class="mini-logo">c.</span> clipsvi <span class="editor-divider"></span><span class="editor-muted">Новый проект</span></div><div class="editor-actions"><span></span><span></span><span></span></div></div>
+          <div class="editor-body">
+            <div class="editor-sidebar"><span class="side-active">▦</span><span>◫</span><span>◉</span><span>♬</span><span>⚙</span></div>
+            <div class="editor-panel"><div class="panel-kicker">ВАШ ПРОЕКТ <span>•••</span></div><div class="panel-title">Новая история <span>✦</span></div><div class="panel-label">ТЕМА ВИДЕО</div><div class="prompt-mock">Как рождаются идеи, которые меняют мир<span class="prompt-caret"></span></div><div class="panel-label">НАСТРОЙКИ</div><div class="mock-inputs"><span>30 секунд <i>⌄</i></span><span>9:16 <i>⌄</i></span></div><div class="mock-line"><span class="mock-bubble">✦</span><span>Сценарий и визуал<br><small>Всё начинается с идеи</small></span></div><div class="mock-button">Создать видео <span>↗</span></div></div>
+            <div class="editor-preview"><div class="preview-head"><span>ПРЕДПРОСМОТР</span><span>•••</span></div><div class="phone"><div class="phone-top"></div><div class="phone-noise"></div><div class="phone-orb orb-a"></div><div class="phone-orb orb-b"></div><div class="phone-ring"></div><div class="phone-caption"><small>ВСЁ НАЧИНАЕТСЯ С</small><strong>одной<br><em>идеи.</em></strong><div class="phone-caption-line"></div></div><div class="phone-bottom">CLIPSVI <span>✦</span></div></div><div class="preview-controls"><span>▶</span><div><i></i></div><small>00:08 / 00:30</small></div></div>
+          </div>
+          <div class="editor-timeline"><div class="timeline-label"><span>◷ &nbsp; СЦЕНЫ</span><span>00:30</span></div><div class="timeline-tracks"><span class="track-one">01 &nbsp; Начало</span><span class="track-two">02 &nbsp; Идея</span><span class="track-three">03 &nbsp; История</span></div><div class="timeline-audio"><span>♫</span><i></i><small>Озвучка</small></div></div>
+        </div>
+        <div class="float-chip chip-top"><span class="chip-icon">✦</span><div><b>Сценарий готов</b><small>История обрела форму</small></div><span class="chip-check">✓</span></div>
+        <div class="float-chip chip-bottom"><span class="sound-icon">▥</span><div><b>Голос вашей истории</b><small>Подберите звучание</small></div><span class="sound-wave">▂▅▃▆▃▅▂</span></div>
+        <span class="art-index">01 / СОЗДАВАЙТЕ СВОЁ</span>
+      </div>
+    </section>
+
+    <div class="marquee"><div class="wrap marquee-inner"><span>ОТ ИДЕИ К ВИДЕО</span><i>✦</i><span>СЦЕНАРИЙ</span><i>✦</i><span>ОЗВУЧКА</span><i>✦</i><span>ВИЗУАЛЬНЫЙ РИТМ</span><i>✦</i><span>ВАША ИСТОРИЯ</span></div></div>
+
+    <section class="features wrap section" id="features">
+      <div class="section-top reveal"><div><span class="section-number">01 / ВОЗМОЖНОСТИ</span><h2>Больше внимания<br><span>самой истории.</span></h2></div><p>Пусть инструменты помогают вам создавать, а не отвлекают от главного.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card feature-wide reveal"><div class="feature-content"><span class="feature-icon">✳</span><span class="feature-id">01 / ИДЕЯ</span><h3>От мысли<br>к сценарию</h3><p>Опишите тему и найдите форму для своей истории. Выбирайте тон и редактируйте каждую реплику.</p></div><div class="script-art"><div class="script-art-top"><span>✦</span> СЦЕНАРИЙ <i>•••</i></div><div class="script-line"><b>01</b><span>У каждой идеи есть<br><em>начало.</em></span></div><div class="script-line subdued"><b>02</b><span>И история, которую<br>стоит рассказать.</span></div><div class="script-cursor"></div></div></article>
+        <article class="feature-card reveal"><span class="feature-icon">◉</span><span class="feature-id">02 / ГОЛОС</span><h3>Найдите свой голос</h3><p>Подберите звучание для озвучки и прослушайте результат.</p><div class="voice-art"><div class="voice-play">▶</div><div class="wave">▂▃▅▇▄▆▂▅▇▄▃▆▃▅▂▇▄▃▅▂▃▆▂</div><span>0:18</span></div></article>
+        <article class="feature-card reveal"><span class="feature-icon">◫</span><span class="feature-id">03 / ВИЗУАЛ</span><h3>Каждый кадр важен</h3><p>Добавляйте фоны, субтитры и элементы, которые поддержат смысл.</p><div class="visual-art"><div><span>ТЕКСТ</span><b>Смысл<br><em>в деталях</em></b></div><div class="visual-tile"><i></i><i></i><i></i></div></div></article>
+      </div>
+    </section>
+
+    <section class="process section" id="how"><div class="wrap"><div class="section-top reveal"><div><span class="section-number">02 / КАК ЭТО РАБОТАЕТ</span><h2>Творчество<br><span>без лишних шагов.</span></h2></div><p>Простой процесс, в котором у вас остаётся место для собственных решений.</p></div><div class="steps"><article class="step reveal"><span>01</span><div class="step-icon">✎</div><h3>Расскажите об идее</h3><p>Задайте тему, длительность и настроение будущего видео.</p></article><article class="step reveal"><span>02</span><div class="step-icon">✧</div><h3>Настройте историю</h3><p>Отредактируйте сценарий и выберите визуальное оформление сцен.</p></article><article class="step reveal"><span>03</span><div class="step-icon">↗</div><h3>Соберите видео</h3><p>Добавьте озвучку, просмотрите результат и сохраните ролик.</p></article></div></div></section>
+
+    <section class="pricing wrap section" id="pricing"><div class="section-top reveal"><div><span class="section-number">03 / ТАРИФЫ</span><h2>Создавайте в своём<br><span>темпе.</span></h2></div><p>Варианты для разных творческих задач. Условия и стоимость будут опубликованы позже.</p></div><div class="plans"><article class="plan reveal"><div class="plan-tag">ДЛЯ ПЕРВЫХ ИДЕЙ</div><h3>Старт</h3><p>Чтобы познакомиться с ClipsVi и создать первую историю.</p><div class="plan-price">Скоро <small>условия тарифа</small></div><ul><li>Создание сценария</li><li>Работа со сценами</li><li>Предпросмотр видео</li></ul><a href="./app.html" class="plan-button">Открыть редактор <span>↗</span></a></article><article class="plan plan-featured reveal"><div class="plan-glow"></div><div class="plan-head"><div class="plan-tag">ДЛЯ ТЕХ, КТО СОЗДАЁТ БОЛЬШЕ</div><span>✦</span></div><h3>Студия</h3><p>Больше пространства для работы над серией своих идей.</p><div class="plan-price">Скоро <small>условия тарифа</small></div><ul><li>Возможности редактора</li><li>Оформление сцен</li><li>Работа с озвучкой</li></ul><a href="./app.html" class="plan-button plan-button-bright">Открыть редактор <span>↗</span></a></article><article class="plan reveal"><div class="plan-tag">ДЛЯ БОЛЬШИХ ЗАДАЧ</div><h3>Про</h3><p>Для проектов, которые хотят рассказывать больше историй.</p><div class="plan-price">Скоро <small>условия тарифа</small></div><ul><li>Работа с проектами</li><li>Настройки оформления</li><li>Сборка видео</li></ul><a href="./app.html" class="plan-button">Открыть редактор <span>↗</span></a></article></div><p class="pricing-note">Тарифы представлены как макет. Финальные условия и доступность функций могут измениться.</p></section>
+
+    <section class="closing wrap reveal"><div class="closing-glow"></div><div><span class="section-number">ВАША СЛЕДУЮЩАЯ ИСТОРИЯ</span><h2>Начните с идеи.<br><span>Остальное — в движении.</span></h2><p>Откройте редактор и дайте своей истории форму.</p></div><a class="button primary" href="./app.html">Открыть ClipsVi <span>↗</span></a><div class="closing-star">✳</div></section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><div><a class="logo" href="#top"><span class="logo-mark">c.</span><span>clipsvi</span></a><p>Пространство для идей в движении.</p></div><div class="footer-links"><a href="#features">Возможности</a><a href="#how">Как это работает</a><a href="#pricing">Тарифы</a><a href="./app.html">Редактор</a></div></div><div class="wrap footer-bottom"><span>© ClipsVi</span><span>СОЗДАНО ДЛЯ ИСТОРИЙ, КОТОРЫЕ ВАЖНЫ ✦</span></div></footer>
+  <script>const items=document.querySelectorAll('.reveal');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});items.forEach(item=>observer.observe(item))}else items.forEach(item=>item.classList.add('visible'));</script>
 </body>
 </html>
