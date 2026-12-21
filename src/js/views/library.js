@@ -187,15 +187,26 @@ export function render(){
  const sourceFrame=infographicPanel.querySelector('.infographic-reference-frame');sourceFrame.loading='eager';sourceFrame.classList.add('original-infographic-source');infographicPanel.prepend(oldGallery);
  function renderOriginalInfographics(){
   const api=sourceFrame.contentWindow?.clipviInfographicLibrary;if(!api?.templates)return;
+  let theme={};try{theme=JSON.parse(localStorage.getItem('clipsvi-theme-settings-v1')||'{}');}catch(_){}
+  const accent=/^#[0-9a-f]{6}$/i.test(theme.accent||'')?theme.accent:'#438cff';
+  const rgb=[1,3,5].map(i=>parseInt(accent.slice(i,i+2),16));
+  const recolor=text=>String(text).replace(/#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/gi,(match,hex)=>{
+   const expanded=hex.length===3?[...hex].map(ch=>ch+ch).join(''):hex,source=[0,2,4].map(i=>parseInt(expanded.slice(i,i+2),16));
+   if(!(source[2]>source[0]+20&&source[2]>source[1]+5))return match;
+   const light=(source[0]+source[1]+source[2])/765;
+   const mix=light>.55?(light-.55)/.45*.75:0,shade=light<.24?light/.24:1;
+   return '#'+rgb.map(value=>Math.round((value*shade)*(1-mix)+255*mix).toString(16).padStart(2,'0')).join('');
+  });
+  const hue=(()=>{const [r,g,b]=rgb.map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return 0;const h=max===r?((g-b)/d)%6:max===g?(b-r)/d+2:(r-g)/d+4;return Math.round((h*60+360)%360);})();
   const grid=oldGallery.querySelector('.percent-grid');grid.replaceChildren();
   api.templates.forEach((template,index)=>{
    const card=document.createElement('button');card.type='button';card.className='percent-card';
    const preview=document.createElement('div');preview.className='percent-stage original-infographic-preview';
    const host=document.createElement('div');host.className='original-infographic-host';const shadow=host.attachShadow({mode:'open'});
-   const style=document.createElement('style');style.textContent=api.css.replace(/:root/g,':host')+'\n:host{display:block;width:360px;height:225px;color:#fff;font:500 15px/1.3 Montserrat,system-ui,sans-serif}.stage{width:360px!important;height:225px!important;max-width:none!important;margin:0!important;overflow:hidden!important;background:transparent!important}.stage,.stage *{box-shadow:none!important;text-shadow:none!important}';
-   const stage=document.createElement('div');stage.className='stage';stage.style.setProperty('--h',String(template.h));stage.innerHTML=template.html;shadow.append(style,stage);
+   const style=document.createElement('style');style.textContent=recolor(api.css).replace(/:root/g,':host')+'\n:host{display:block;width:360px;height:225px;color:#fff;font:500 15px/1.3 Montserrat,system-ui,sans-serif}.stage{width:360px!important;height:225px!important;max-width:none!important;margin:0!important;overflow:hidden!important;background:transparent!important}.stage,.stage *{box-shadow:none!important;text-shadow:none!important}.stage .c{--ac:'+accent+'!important}';
+   const stage=document.createElement('div');stage.className='stage';stage.style.setProperty('--h',String(hue));stage.innerHTML=recolor(template.html);shadow.append(style,stage);
    const label=document.createElement('span');label.className='percent-name';label.textContent=String(index+1).padStart(2,'0')+' · '+template.name;
-   preview.appendChild(host);card.append(preview,label);card.addEventListener('click',()=>api.mount(stage,index));grid.appendChild(card);
+   preview.appendChild(host);card.append(preview,label);card.addEventListener('click',()=>{api.mount(stage,index,recolor(template.html));stage.style.setProperty('--h',String(hue));});grid.appendChild(card);
   });
  }
  sourceFrame.addEventListener('load',renderOriginalInfographics);
